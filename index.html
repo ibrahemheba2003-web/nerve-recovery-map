@@ -588,6 +588,261 @@ footer.shell {
     padding: 11px;
   }
 }
+#backMap {
+  display: none;
+}
+.examhead {
+  margin: 15px 0;
+}
+.guided {
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+}
+.guided .card {
+  padding: 18px 22px;
+}
+.guided button {
+  touch-action: manipulation;
+}
+.guided .gridmap {
+  margin: 9px 0;
+}
+.guided .hand {
+  height: clamp(345px, 48vh, 560px);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 18px;
+}
+.steps button {
+  position: relative;
+  min-height: 38px;
+  padding: 2px;
+  font: bold 15px Arial;
+  color: var(--teal);
+  border-color: #b0d1cd;
+}
+.steps button.done {
+  background: var(--pale);
+  box-shadow: inset 0 -3px #268476;
+}
+.steps button[aria-current],
+.map-key span:nth-child(2) i {
+  background: #174dae;
+  color: white;
+  border-color: #174dae;
+}
+.map-key,
+.map-key span,
+.mirror {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-key {
+  gap: 19px;
+  justify-content: center;
+  font-size: 13px;
+}
+.map-key i {
+  font: bold 12px/19px Arial;
+  text-align: center;
+  border-radius: 50%;
+  height: 21px;
+  width: 21px;
+  color: var(--teal);
+  border: 1.5px solid var(--teal);
+}
+.map-key span:last-child i {
+  border-color: #92afb6;
+}
+.all-sites {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.all-sites select {
+  flex: 1;
+  margin: 0;
+}
+#cam {
+  background: white;
+  color: var(--teal);
+  border: 1px solid #b0d1cd;
+}
+#cam:hover {
+  background: var(--pale);
+}
+#entry:focus {
+  outline: none;
+}
+.site-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.site-title h2 {
+  font-size: 21px;
+}
+.site-title small {
+  text-align: right;
+  line-height: 1.3;
+}
+.territory {
+  padding-right: 14px;
+  border-right: 2px solid #a4d9d3;
+  font-size: 14px;
+}
+.territory strong {
+  color: var(--teal);
+}
+.instruction {
+  font-size: 14px;
+  background: #eef5f9;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 13px 0;
+  min-height: 70px;
+}
+.guided fieldset {
+  padding: 0 10px 8px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.guided .checks {
+  margin: 0;
+  gap: 4px 10px;
+}
+.guided .checks label {
+  cursor: pointer;
+  min-height: 31px;
+}
+.guided .checks input,
+.mirror input {
+  margin: 0;
+  flex: none;
+}
+.choices {
+  gap: 9px;
+  margin: 8px 0;
+}
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: right;
+  padding: 9px 16px;
+  min-height: 57px;
+  line-height: 1.35;
+}
+.choices b {
+  font: bold 20px/31px Arial;
+  background: var(--pale);
+  color: var(--teal);
+  width: 31px;
+  text-align: center;
+  border-radius: 50%;
+}
+.choices small {
+  font-weight: 400;
+  font-size: 12px;
+}
+.choices [aria-pressed='true'] {
+  background: var(--pale);
+  border-color: var(--teal);
+}
+#cst {
+  flex: 1;
+}
+#cst[data-warning] {
+  color: #963d17;
+  font-weight: bold;
+}
+#live {
+  margin-top: 12px;
+}
+#live p {
+  font-size: 13px;
+}
+#live .feed {
+  background: var(--navy);
+  border-radius: 10px;
+  overflow: hidden;
+}
+@media (max-width: 950px) {
+  #backMap {
+    display: block;
+    padding: 4px;
+    min-height: 36px;
+  }
+  .guided {
+    grid-template-columns: 1fr;
+  }
+  .guided .hand {
+    height: clamp(285px, 40vh, 390px);
+  }
+}
+@media (max-width: 580px) {
+  .examhead h1 {
+    font-size: 21px;
+  }
+  .guided .card {
+    padding: 13px;
+  }
+  .guided .steps {
+    gap: 4px;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    margin: 6px 0 12px;
+  }
+  .guided .steps button {
+    font-size: 14px;
+  }
+  .site-title h2 {
+    font-size: 16px;
+  }
+  .territory {
+    padding-right: 6px;
+    font-size: 12px;
+  }
+  .site-title small {
+    font-size: 11px;
+  }
+  .guided .checks {
+    gap: 4px;
+  }
+  .guided .checks label {
+    font-size: 11.5px;
+  }
+  .choices button {
+    gap: 6px;
+    padding: 6px;
+  }
+  .map-key {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .all-sites {
+    display: block;
+  }
+  .all-sites select {
+    margin-top: 4px;
+  }
+  .guided .point strong {
+    min-width: 100%;
+  }
+  .guided .point .value {
+    white-space: normal;
+  }
+  #entry {
+    scroll-margin-top: 6px;
+  }
+}
+
 @media print {
   header,
   button,
@@ -803,6 +1058,22 @@ footer.shell {
     { id: "palm_u", label: "Palm, ulnar part", t: "ulnar", z: "overlap" }
   );
   var CELL_BY_ID = Object.fromEntries(CELLS.map((c) => [c.id, c]));
+  var CORE = {
+    median: [
+      "thumb_pad_r",
+      "thumb_pad_u",
+      "index_pad_r",
+      "index_pad_u",
+      "middle_pad_r",
+      "middle_pad_u",
+      "ring_pad_r",
+      "index_mid",
+      "middle_mid",
+      "palm_r"
+    ],
+    ulnar: ["little_pad_r", "little_pad_u", "ring_pad_u", "little_mid", "little_prox", "palm_u"]
+  };
+  var EXTRA = { median: ["thenar"], ulnar: ["hypo"] };
   var SCHEMATIC = [
     [150, 325],
     [105, 288],
@@ -1037,7 +1308,43 @@ footer.shell {
   // src/exam.js
   function createExam(patient, { date, hand, protocol: protocol2 }) {
     const prev = patient.reviews.filter((v) => v.hand === hand && v.date <= date).sort(byDate).at(-1);
-    return { pid: patient.id, date, hand, protocol: protocol2, cells: {}, proposal: null, active: null, prev };
+    const plan = [...CORE[patient.nerve], ...EXTRA[patient.nerve]];
+    return {
+      pid: patient.id,
+      date,
+      hand,
+      protocol: protocol2,
+      cells: {},
+      proposal: null,
+      active: null,
+      prev,
+      plan,
+      focusId: plan[0],
+      rotation: 0
+    };
+  }
+  function nextOpen(exam2, after) {
+    const start = exam2.plan.indexOf(after) + 1;
+    return [...exam2.plan.slice(start), ...exam2.plan.slice(0, start)].find((id) => !exam2.cells[id]) ?? null;
+  }
+  function selectSite(exam2, id) {
+    if (!Object.hasOwn(CELL_BY_ID, id) || exam2.proposal || exam2.active) return false;
+    if (exam2.cells[id]) exam2.active = { id, ...exam2.cells[id] };
+    else exam2.focusId = id;
+    return true;
+  }
+  function respond(exam2, response, flags2, now = (/* @__PURE__ */ new Date()).toISOString()) {
+    if (exam2.proposal || !RESPONSES[exam2.protocol.mode].includes(response)) return false;
+    if (!exam2.active) {
+      const id2 = exam2.focusId;
+      if (!id2 || exam2.cells[id2]) return false;
+      exam2.proposal = manual(id2);
+      confirmSite(exam2, id2, now);
+    }
+    const id = exam2.active.id;
+    if (!recordResponse(exam2, response, flags2, now)) return false;
+    exam2.focusId = nextOpen(exam2, id);
+    return true;
   }
   function manual(id) {
     return { id, position: center(id), method: "manual", score: null, edge: false };
@@ -1145,28 +1452,40 @@ footer.shell {
   var DWELL_MS = 2e3;
   var MAX_GAP = 350;
   var palm = [0, 5, 9, 13, 17];
+  function cameraPoints(landmarks, width, height, mirrored) {
+    return landmarks.map(({ x, y }) => ({ x: (mirrored ? 1 - x : x) * width, y: y * height }));
+  }
   function describe(points, category) {
-    if (points?.length !== 21 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
+    if (points?.length !== 21 || !points.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)))
       return null;
     const axes = frame(points);
-    if (!axes || axes.width < 40 || !Number.isFinite(category?.score) || category.score < 0.8)
+    if (!axes || axes.width < 40 || !Number.isFinite(category?.score) || category.score < 0.8 || category.score > 1 || !["Right", "Left"].includes(category.categoryName))
       return null;
     const shape = points.map(axes.project);
+    if (shape[9].y < 0.7 || shape[9].y > 1.55 || shape[17].x - shape[5].x < 0.82 || ![9, 13, 17].every((i) => shape[i].x - shape[i - 4].x > 0.11))
+      return null;
     if (![8, 12, 16, 20].every((i) => shape[i].y > shape[i - 2].y + 0.16)) return null;
     const map = localMap(points);
     if (!map) return null;
-    return { points, shape, axes, map, label: category.categoryName, score: category.score };
+    const pivot = palm.reduce(
+      (center2, i) => ({
+        x: center2.x + points[i].x / palm.length,
+        y: center2.y + points[i].y / palm.length
+      }),
+      { x: 0, y: 0 }
+    );
+    return { points, pivot, shape, axes, map, label: category.categoryName, score: category.score };
   }
-  function cost(anchor, hand) {
+  function cost(anchor, hand, consecutive = false) {
     if (!hand || anchor.label !== hand.label || anchor.axes.side !== hand.axes.side) return Infinity;
     const scale = Math.abs(hand.axes.width / anchor.axes.width - 1);
-    const shift = Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width;
+    const shift = consecutive ? Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width : distance(anchor.pivot, hand.pivot) / anchor.axes.width;
     const pose = anchor.shape.reduce((s, p, i) => s + distance(p, hand.shape[i]), 0) / 21;
     return scale > 0.2 || shift > 0.36 || pose > 0.18 ? Infinity : scale + shift + pose;
   }
   function match(lock, candidates) {
     const eligible = candidates.filter(
-      (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h) < 0.36
+      (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h, true) < 0.36
     );
     if (eligible.length !== 1) return null;
     const hand = eligible[0];
@@ -1200,7 +1519,7 @@ footer.shell {
       (i) => other.points?.[i] && distance(patient.points[i], other.points[i]) < patient.axes.width * 0.38
     ))
       return null;
-    const hit = tip && other.score >= 0.8 && region(patient.map, tip);
+    const hit = tip && Number.isFinite(tip.x) && Number.isFinite(tip.y) && Number.isFinite(other.score) && other.score >= 0.8 && other.score <= 1 && region(patient.map, tip);
     if (!hit || hit.id !== lock.proposedSite) lock.proposedSite = null;
     const candidate = hit ? {
       ...hit,
@@ -1235,8 +1554,18 @@ footer.shell {
       minHandPresenceConfidence: 0.7
     });
   }
-  function status(text) {
-    if ($("#cst")) $("#cst").textContent = text;
+  function status(text, warning = false) {
+    const el = $("#cst");
+    if (!el) return;
+    if (el.textContent !== text) el.textContent = text;
+    el.toggleAttribute("data-warning", warning);
+  }
+  function lockMessage(hands) {
+    if (!hands.length) return "\u0644\u0645 \u062A\u0638\u0647\u0631 \u0627\u0644\u064A\u062F. \u0623\u0638\u0647\u0631 \u0628\u0627\u0637\u0646 \u0627\u0644\u0643\u0641 \u0648\u062D\u062F\u0647 \u0623\u0648 \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.";
+    if (hands.length !== 1) return "\u0638\u0647\u0631\u062A \u0623\u0643\u062B\u0631 \u0645\u0646 \u064A\u062F. \u0623\u0638\u0647\u0631 \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647\u0627 \u0644\u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062B\u0628\u064A\u062A.";
+    if (!hands[0].description)
+      return "\u0627\u0644\u062B\u0642\u0629 \u063A\u064A\u0631 \u0643\u0627\u0641\u064A\u0629. \u062A\u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u062A\u0628\u0651\u0639. \u0627\u0641\u062A\u062D \u0627\u0644\u0643\u0641 \u0648\u0642\u0644\u0651\u0644 \u0645\u064A\u0644\u0647\u0627 \u0623\u0648 \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.";
+    return "\u0627\u062A\u062C\u0627\u0647 \u0627\u0644\u0643\u0641 \u0644\u0627 \u064A\u0637\u0627\u0628\u0642 \u0627\u0644\u064A\u062F \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629. \u0631\u0627\u062C\u0639 \u0627\u0644\u062C\u0627\u0646\u0628 \u0648\u0627\u0646\u0639\u0643\u0627\u0633 \u0627\u0644\u0628\u062B \u0642\u0628\u0644 \u0627\u0644\u062A\u062B\u0628\u064A\u062A.";
   }
   function release(stream) {
     stream?.getTracks().forEach((t) => t.stop());
@@ -1258,6 +1587,7 @@ footer.shell {
       }
       if ($("#cam")) {
         $("#cam").disabled = false;
+        $("#rotate").hidden = false;
         $("#live").hidden = true;
         $("#lock").disabled = true;
         $("#stop").hidden = true;
@@ -1271,6 +1601,7 @@ footer.shell {
       }
     }
     function pause(s) {
+      s.canvas.getContext("2d").clearRect(0, 0, s.canvas.width, s.canvas.height);
       s.lock = null;
       s.hands = [];
       const exam2 = getExam();
@@ -1280,7 +1611,12 @@ footer.shell {
       }
       $("#lock").disabled = true;
       $("#meter").value = 0;
-      status("\u062A\u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u062A\u0628\u0651\u0639. \u0623\u0638\u0647\u0631 \u0627\u0644\u0643\u0641 \u0648\u062D\u062F\u0647\u0627 \u062B\u0645 \u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A.");
+      status("\u062A\u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0628\u0633\u0628\u0628 \u0627\u0644\u063A\u0645\u0648\u0636 \u0623\u0648 \u0627\u0644\u0641\u0642\u062F. \u0623\u0638\u0647\u0631 \u0627\u0644\u0643\u0641 \u0648\u062D\u062F\u0647\u0627 \u062B\u0645 \u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A.", true);
+    }
+    function mirror() {
+      if (!session) return;
+      pause(session);
+      session.mirrored = $("#mirror").checked;
     }
     function lock() {
       const s = session;
@@ -1311,22 +1647,29 @@ footer.shell {
             canvas.height = video.videoHeight;
           }
           const ctx = canvas.getContext("2d");
+          ctx.setTransform(s.mirrored ? -1 : 1, 0, 0, 1, s.mirrored ? canvas.width : 0, 0);
           ctx.clearRect(0, 0, canvas.width, canvas.height);
           const result = detector.detectForVideo(video, now);
           s.hands = (result.landmarks || []).map((landmarks, i) => {
-            const points = landmarks.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height }));
+            const points = cameraPoints(landmarks, canvas.width, canvas.height, s.mirrored);
+            const visible = points.every(
+              (p) => p.x >= 0 && p.x <= canvas.width && p.y >= 0 && p.y <= canvas.height
+            );
             const category = (result.handedness ?? result.handednesses)?.[i]?.[0];
-            return { points, description: describe(points, category), score: category?.score };
+            return {
+              points,
+              description: visible ? describe(points, category) : null,
+              score: visible ? category?.score : 0
+            };
           });
           const exam2 = getExam();
           const solo = s.hands.length === 1 && s.hands[0].description?.axes.side === exam2.hand;
           $("#lock").disabled = !solo;
           if (!s.lock) {
-            status(
-              solo ? "\u0627\u0644\u0643\u0641 \u0638\u0627\u0647\u0631\u0629. \u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F." : "\u0623\u0638\u0647\u0631 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647\u0627 \u0648\u0627\u0644\u0623\u0635\u0627\u0628\u0639 \u0645\u0641\u0631\u0648\u062F\u0629\u060C \u062F\u0648\u0646 \u0627\u0646\u0639\u0643\u0627\u0633."
-            );
+            status(solo ? "\u0627\u0644\u0643\u0641 \u0638\u0627\u0647\u0631\u0629. \u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F." : lockMessage(s.hands), !solo);
           } else {
-            const state = track(s.lock, s.hands, now, exam2.active || exam2.proposal);
+            const annotating = !!$("#entry input:checked");
+            const state = track(s.lock, s.hands, now, exam2.active || exam2.proposal || annotating);
             if (!state) {
               pause(s);
             } else {
@@ -1340,7 +1683,7 @@ footer.shell {
               };
               for (const mark of [0, 5, 9, 13, 17]) dot(patient.points[mark], 6, "#5efcd9");
               if (tip && candidate) dot(tip, 16, "#ffe495");
-              const highlighted = exam2.active?.id || exam2.proposal?.id;
+              const highlighted = exam2.active?.id || $("#correct")?.value;
               if (highlighted) dot(patient.map[highlighted], 21, "#fff");
               $("#meter").value = progress;
               if (proposal && !exam2.cells[proposal.id]) {
@@ -1348,9 +1691,13 @@ footer.shell {
                 refresh2();
               }
               const duplicate = candidate && exam2.cells[candidate.id];
-              status(
-                exam2.active ? "\u0633\u062C\u0651\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629" : exam2.proposal ? "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u0645\u0642\u062A\u0631\u062D \u0648\u0623\u0643\u0651\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633" : duplicate ? "\u0627\u0644\u0645\u0648\u0636\u0639 \u0645\u0633\u062C\u0651\u0644 \u0628\u0627\u0644\u0641\u0639\u0644" : candidate ? "\u062B\u0628\u0651\u062A \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646" : "\u0627\u0644\u064A\u062F \u0645\u062B\u0628\u0651\u062A\u0629. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0645\u0648\u0636\u0639 \u0648\u0627\u0636\u062D."
-              );
+              const ambiguous = s.hands.length > 1 && !candidate;
+              if (ambiguous && !exam2.active && !exam2.proposal) {
+                status("\u0627\u0644\u0645\u0624\u0634\u0631 \u063A\u064A\u0631 \u0648\u0627\u0636\u062D \u0623\u0648 \u062E\u0627\u0631\u062C \u0627\u0644\u0645\u0646\u0637\u0642\u0629. \u0644\u0627 \u0627\u0642\u062A\u0631\u0627\u062D. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u0645\u0633\u0627\u0631 \u0627\u0644\u0645\u0648\u062C\u0651\u0647.", true);
+              } else
+                status(
+                  exam2.active ? "\u0633\u062C\u0651\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629" : exam2.proposal ? "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u0645\u0642\u062A\u0631\u062D \u0648\u0623\u0643\u0651\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633" : annotating ? "\u0623\u0643\u0645\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0627\u0644\u064A\u062F\u0648\u064A\u0629 \u0623\u0648\u0644\u064B\u0627" : duplicate ? "\u0627\u0644\u0645\u0648\u0636\u0639 \u0645\u0633\u062C\u0651\u0644 \u0628\u0627\u0644\u0641\u0639\u0644" : candidate ? "\u062B\u0628\u0651\u062A \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646" : "\u0627\u0644\u064A\u062F \u0645\u062B\u0628\u0651\u062A\u0629. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0645\u0648\u0636\u0639 \u0648\u0627\u0636\u062D."
+                );
             }
           }
         }
@@ -1362,7 +1709,7 @@ footer.shell {
     }
     async function start() {
       if (session || !getExam()) return;
-      const s = { video: $("#vid"), canvas: $("#cv"), hands: [] };
+      const s = { video: $("#vid"), canvas: $("#cv"), hands: [], mirrored: $("#mirror").checked };
       session = s;
       $("#cam").disabled = true;
       $("#stop").hidden = false;
@@ -1391,6 +1738,7 @@ footer.shell {
         clearTimeout(s.timeout);
         $("#live").hidden = false;
         $("#diagram").hidden = true;
+        $("#rotate").hidden = true;
         $("#meter").value = 0;
         s.last = performance.now();
         frame2(s);
@@ -1401,7 +1749,7 @@ footer.shell {
           );
       }
     }
-    return { start, lock, stop };
+    return { start, lock, stop, mirror };
   }
 
   // src/views/clinic.js
@@ -1489,27 +1837,30 @@ footer.shell {
   }
 
   // src/views/hand.js
-  var outline = "M114 340 Q116 309 100 291 Q76 272 63 246 L28 196 C20 176 44 162 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340";
+  var outline = "M114 340 Q116 309 100 291 Q75 275 57 249 L19 197 C10 174 43 155 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340";
   var creases = "M91 130l23 -3M96 160l23 -3M141 104h24M141 138h23M185 114l24 3M180 147l23 3M235 151l19 7M227 176l16 6M45 222l23 -14M92 230Q153 246 137 301M117 215Q175 202 220 233M136 231Q192 223 206 252M119 319Q154 311 192 320";
-  function handSVG(cells = {}, changes, selected, side = "L", interactive = false) {
+  function handSVG(cells = {}, plan, selected, side = "L", interactive = false, angle = 0) {
     const map = localMap(SCHEMATIC);
     const flip = side === "R";
     const dots = CELLS.map(({ id, label: en }) => {
       const p = map[id], value = cells[id]?.response;
-      const text = label(id) + " \xB7 " + en + (value ? " \xB7 " + responses[value] : "");
+      const number = (plan?.indexOf(id) ?? -1) + 1;
+      const current2 = selected === id;
+      const text = (number ? number + " \xB7 " : "") + label(id) + " \xB7 " + en + (value ? " \xB7 " + responses[value] : "");
       const role = interactive ? 'role="button" tabindex="0"' : 'role="img"';
-      return `<g data-cell="${id}" ${role} aria-label="${text}" transform="translate(${flip ? 300 - p.x : p.x} ${p.y})">
+      return `<g data-cell="${id}" ${role} ${number ? `data-number="${number}"` : ""} ${current2 ? 'aria-current="step"' : ""} aria-label="${text}" transform="translate(${flip ? 300 - p.x : p.x} ${p.y})">
  <title>${text}</title>
- ${selected === id ? '<circle r="11" fill="none" stroke="#11529d" stroke-width="2"/>' : ""}
- <circle r="7" fill="${color[value] || "#fff"}" stroke="${value ? "#fff" : "#789ba6"}" stroke-width="1.3"/>
- <text y="3.6" text-anchor="middle" fill="${value ? "#fff" : "#567987"}" font-size="11" font-family="Arial" font-weight="bold">${symbols[value] || "\xB7"}</text></g>`;
+ ${current2 ? '<circle r="10.4" fill="none" stroke="#174dae" stroke-width="1.7"/>' : ""}
+ <circle r="${number || current2 ? 7.9 : 6.8}" fill="${color[value] || (current2 ? "#174dae" : number ? "#fff" : "#f4fafb")}" stroke="${value ? "#fff" : current2 ? "#174dae" : number ? "#007567" : "#92afb6"}" stroke-width="1.3"/>
+ <text transform="rotate(${-angle})" y="3.4" text-anchor="middle" fill="${value || current2 ? "#fff" : number ? "#006354" : "#567987"}" font-size="${number > 9 && !value ? 8.4 : 10}" font-family="Arial" font-weight="bold">${symbols[value] || number || "\xB7"}</text></g>`;
     }).join("");
-    return `<svg class="hand" viewBox="8 37 284 315" aria-label="\u0623\u0637\u0644\u0633 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F" dir="ltr">
+    return `<svg class="hand" viewBox="${angle % 180 ? "-8 52 316 284" : "8 36 284 316"}" aria-label="\u0623\u0637\u0644\u0633 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F" dir="ltr">
+ <g transform="rotate(${angle} 150 194)">
  <g transform="${flip ? "translate(300 0) scale(-1 1)" : ""}">
  <path d="${outline}" fill="#def0ef" stroke="#6c99a0" stroke-width="1.6" stroke-linejoin="round"/>
  <path d="M114 337Q129 300 106 275L48 201M195 338Q193 301 211 272L231 214" fill="none" stroke="#c8e6e4" stroke-width="9"/>
  <path d="${creases}" stroke="#9bbfc1" fill="none" stroke-linecap="round" stroke-width="1.3"/>
- </g>${dots}</svg>`;
+ </g>${dots}</g></svg>`;
   }
   function legend(mode) {
     return '<div class="legend">' + RESPONSES[mode].map(
@@ -1589,54 +1940,103 @@ footer.shell {
 
   // src/views/exam.js
   function examView(e, patient) {
-    return `<div class="heading"><div><div class="eyebrow">${patient.code} \xB7 ${e.date}</div><h1>\u0641\u062D\u0635 \u0627\u0644\u064A\u062F ${handName(e.hand)}</h1>${protocolName(e.protocol)}</div>
+    return `<div class="heading examhead"><div><div class="eyebrow">${patient.code} \xB7 ${e.date} \xB7 GUIDED EXAM</div><h1>\u0641\u062D\u0635 \u0627\u0644\u064A\u062F ${handName(e.hand)}</h1>${protocolName(e.protocol)}</div>
  <div class="actions"><button id="cancel">\u0625\u0644\u063A\u0627\u0621</button><button class="primary" id="finish">\u062D\u0641\u0638 \u0627\u0644\u0632\u064A\u0627\u0631\u0629</button></div></div>
- <div class="workspace"><section class="card">
- <div class="bar"><h2>\u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0645\u0648\u0636\u0639</h2><button id="cam">\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button><button hidden id="stop">\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button></div>
- <p id="cst" role="status">\u0627\u062E\u062A\u0631 \u0645\u0648\u0636\u0639\u064B\u0627 \u064A\u062F\u0648\u064A\u064B\u0627 \u0623\u0648 \u0634\u063A\u0651\u0644 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627.</p>
- <div id="live" hidden><div class="feed"><video id="vid" muted playsinline></video><canvas id="cv"></canvas></div>
- <progress max="1" value="0" id="meter"></progress><button id="lock" disabled>\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F / \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062B\u0628\u064A\u062A</button>
- <p>\u062B\u0628\u0651\u062A \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647\u0627 \u0623\u0648\u0644\u064B\u0627. \u0642\u0631\u0651\u0628 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0648\u062B\u0628\u0651\u062A\u0647\u0627 \u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0623\u0648\u0642\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0644\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.</p></div>
+ <div class="workspace guided"><section class="card" id="atlas">
+ <div class="bar"><div><div class="eyebrow">${e.hand} \xB7 PALMAR</div><h2>\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0643\u0641</h2></div>
+ <button id="rotate" aria-label="\u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 90 \u062F\u0631\u062C\u0629 \u0645\u0639 \u0639\u0642\u0627\u0631\u0628 \u0627\u0644\u0633\u0627\u0639\u0629">\u21BB \u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u062E\u0631\u064A\u0637\u0629</button></div>
  <div id="diagram"></div>
- <p class="muted">\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0644\u0627 \u062A\u064F\u062A\u0628\u0639 \u0627\u0644\u0623\u062F\u0627\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0627\u0644\u0635\u0648\u0631.</p>
+ <div class="bar"><button id="cam">\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button><button hidden id="stop">\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button>
+ <span class="muted" id="cst" role="status">\u0627\u062E\u062A\u064A\u0627\u0631 \u064A\u062F\u0648\u064A \xB7 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629</span></div>
+ <div id="live" hidden><div class="feed"><video id="vid" muted playsinline></video><canvas id="cv"></canvas></div>
+ <progress max="1" value="0" id="meter"></progress>
+ <div class="bar"><button id="lock" disabled>\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F / \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062B\u0628\u064A\u062A</button>
+ <label class="mirror"><input type="checkbox" id="mirror">\u0627\u0644\u0628\u062B \u0645\u0639\u0643\u0648\u0633 \u0643\u0645\u0631\u0622\u0629</label></div>
+ <p>\u0623\u0638\u0647\u0631 \u0628\u0627\u0637\u0646 \u0627\u0644\u064A\u062F \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647 \u0645\u0639 \u0645\u062F\u0651 \u0627\u0644\u0623\u0635\u0627\u0628\u0639. \u064A\u0645\u0643\u0646\u0643 \u062A\u062F\u0648\u064A\u0631 \u0627\u0644\u0643\u0641 \u0641\u064A \u0645\u0633\u062A\u0648\u0649 \u0627\u0644\u0635\u0648\u0631\u0629. \u0641\u0639\u0651\u0644 \u062E\u064A\u0627\u0631 \u0627\u0644\u0645\u0631\u0622\u0629 \u0641\u0642\u0637 \u0625\u0630\u0627 \u0643\u0627\u0646 \u0627\u0644\u0628\u062B \u0646\u0641\u0633\u0647 \u0645\u0639\u0643\u0648\u0633\u064B\u0627.</p>
+ <p>\u0644\u0644\u0627\u0642\u062A\u0631\u0627\u062D \u0627\u0644\u0622\u0644\u064A \u062B\u0628\u0651\u062A \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0627\u0644\u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0648\u0644\u0627 \u064A\u062B\u0628\u062A \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0627\u0644\u0635\u0648\u0631. \u0623\u0648\u0642\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0644\u0625\u0638\u0647\u0627\u0631 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.</p></div>
  </section>
- <div><section class="card" id="entry" aria-live="polite"></section><section class="card" id="points"></section></div>
+ <div><section class="card" id="entry" tabindex="-1" aria-live="polite"></section>
+ <section class="card" id="points"></section></div>
  </div>`;
   }
-  function describeSite(id) {
+  function instruction(id, p) {
+    const location = id.includes("_pad_") ? "\u062D\u062F\u0651\u062F \u0646\u0635\u0641 \u0627\u0644\u0644\u0628\u0651 " + (id.endsWith("_r") ? "\u0627\u0644\u0643\u0639\u0628\u0631\u064A" : "\u0627\u0644\u0632\u0646\u062F\u064A") + " \u0627\u0644\u0645\u0648\u0636\u0651\u062D \u0639\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629." : id === "thenar" || id === "hypo" ? "\u062D\u062F\u0651\u062F \u0627\u0644\u0628\u0627\u0631\u0632\u0629 \u0639\u0646\u062F \u0642\u0627\u0639\u062F\u0629 " + (id === "thenar" ? "\u0627\u0644\u0625\u0628\u0647\u0627\u0645" : "\u0627\u0644\u062E\u0646\u0635\u0631") + "." : id.startsWith("palm") ? "\u062D\u062F\u0651\u062F \u0627\u0644\u062C\u0632\u0621 \u0627\u0644\u0645\u0628\u064A\u0651\u0646 \u0645\u0646 \u0627\u0644\u0631\u0627\u062D\u0629 \u0628\u0627\u062A\u062C\u0627\u0647 " + (id === "palm_r" ? "\u0627\u0644\u0625\u0628\u0647\u0627\u0645" : "\u0627\u0644\u062E\u0646\u0635\u0631") + "." : "\u062D\u062F\u0651\u062F \u0633\u0637\u062D \u0627\u0644\u0633\u0644\u0627\u0645\u064A\u0629 \u0627\u0644\u0645\u0628\u064A\u0651\u0646\u0629 \u0645\u0646 \u062C\u0647\u0629 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F.";
+    const prompt = p.mode === "swm" ? `\u0633\u062C\u0651\u0644 \u0647\u0644 \u0634\u064F\u0639\u0631 \u0628\u0627\u0644\u062E\u064A\u0637 <bdi>${esc(p.mark)} \xB7 ${esc(p.grams)} g</bdi> \u0641\u064A \u0627\u0644\u0645\u062D\u0627\u0643\u0627\u0629.` : `\u0633\u062C\u0651\u0644 \u0648\u0635\u0641 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0645\u0639 ${p.stimulus === "cotton" ? "\u0627\u0644\u0642\u0637\u0646" : "\u0627\u0644\u0644\u0645\u0633 \u0627\u0644\u062E\u0641\u064A\u0641"} \u0645\u0642\u0627\u0631\u0646\u0629\u064B \u0628\u0645\u0631\u062C\u0639 ${refs[p.ref]}.`;
+    return `<p class="instruction">${location} ${prompt}</p>`;
+  }
+  function describeSite(id, e) {
     const cell = CELL_BY_ID[id];
-    return `<h2>${label(id)}</h2><small dir="ltr">${cell.label}</small><p>${nerve[cell.t]} \xB7 ${cell.z === "autonomous" ? "\u0645\u0646\u0637\u0642\u0629 \u0645\u0631\u062C\u0639\u064A\u0629 \u0645\u0645\u064A\u0632\u0629" : "\u062A\u062F\u0627\u062E\u0644 \u0645\u062D\u062A\u0645\u0644"} \xB7 \u062D\u062F\u0648\u062F \u062A\u0642\u062F\u064A\u0631\u064A\u0629</p>`;
+    return `<div class="site-title" data-focus="${id}"><div><h2>${label(id)}</h2><small dir="ltr">${cell.label}</small></div>
+  <div class="territory"><strong>${nerve[cell.t]}</strong><small>\u0646\u0637\u0627\u0642 \u062A\u0642\u0631\u064A\u0628\u064A \xB7 \u0642\u062F \u064A\u062A\u062F\u0627\u062E\u0644</small></div></div>
+  ${instruction(id, e.protocol)}`;
+  }
+  function sequence(e, selected) {
+    const done = e.plan.filter((id) => e.cells[id]).length;
+    return `<div class="bar"><strong>\u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0645\u0642\u062A\u0631\u062D\u0629</strong><button id="backMap" class="link">\u2191 \u0627\u0644\u062E\u0631\u064A\u0637\u0629</button><span class="muted" id="progress">\u0648\u064F\u062B\u0651\u0642 ${done} \u0645\u0646 ${e.plan.length}</span></div>
+  <div class="steps" aria-label="\u0645\u0633\u0627\u0631 \u0627\u0644\u0641\u062D\u0635 \u0627\u0644\u0645\u0648\u062C\u0651\u0647">${e.plan.map((id, i) => {
+      const title = `${i + 1} \xB7 ${label(id)} \xB7 ${CELL_BY_ID[id].label}${e.cells[id] ? " \xB7 " + responses[e.cells[id].response] : ""}`;
+      return `<button data-site="${id}" title="${title}" aria-label="${title}" ${selected === id ? 'aria-current="step"' : ""} class="${e.cells[id] ? "done" : ""}" ${e.active || e.proposal ? "disabled" : ""}>${i + 1}</button>`;
+    }).join("")}</div>`;
+  }
+  function choices(e, id) {
+    const en = {
+      absent: "Not felt",
+      reduced: "Reduced",
+      similar: "Similar",
+      detected: "Detected",
+      untested: "Not tested"
+    };
+    const modifying = !!e.cells[id];
+    return `${describeSite(id, e)}
+  <fieldset><legend>\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0642\u0628\u0644 \u0627\u0644\u062A\u0633\u062C\u064A\u0644 \xB7 \u0627\u062E\u062A\u064A\u0627\u0631\u064A</legend><div class="checks">${Object.entries(
+      flags
+    ).map(
+      ([key, text]) => `<label><input type="checkbox" value="${key}" ${e.active?.flags.includes(key) ? "checked" : ""}>${text}</label>`
+    ).join("")}</div></fieldset>
+  <strong>${modifying ? "\u062A\u0639\u062F\u064A\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629" : e.active ? "\u0633\u062C\u0651\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629" : "\u0623\u0643\u0651\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0628\u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629"}</strong>
+  <div class="choices">${RESPONSES[e.protocol.mode].map((r) => `<button data-response="${r}" ${e.cells[id]?.response === r ? 'aria-pressed="true"' : ""}><b aria-hidden="true">${symbols[r]}</b><span>${responses[r]}<small dir="ltr">${en[r]}</small></span></button>`).join("")}</div>
+  ${e.active ? '<button class="link" id="dismiss">\u0625\u0644\u063A\u0627\u0621</button>' : `<div class="bar"><small>\u064A\u0646\u062A\u0642\u0644 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0628\u0639\u062F \u0627\u0644\u062A\u0633\u062C\u064A\u0644</small><button id="skip" class="link">\u062A\u062E\u0637\u0651\u064E \u062F\u0648\u0646 \u062A\u0633\u062C\u064A\u0644 \u2190</button></div>`}`;
+  }
+  function editor(e) {
+    const q = e.proposal, id = e.active?.id || q?.id || e.focusId;
+    const regions = Object.fromEntries(
+      CELLS.filter((c) => !e.cells[c.id]).map((c) => [c.id, label(c.id)])
+    );
+    const top = sequence(e, id);
+    if (q)
+      return `${top}<div class="eyebrow">CAMERA \xB7 2 s</div><div id="proposed">${describeSite(q.id, e)}</div>
+  <p>\u0627\u0642\u062A\u0631\u0627\u062D \u0628\u0639\u062F \u062B\u0627\u0646\u064A\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u062B\u0628\u0627\u062A. ${q.edge ? "\u0642\u0631\u0628 \u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u060C \u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639." : ""}</p>
+  <label>\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0623\u0648 \u0635\u062D\u0651\u062D\u0647\u0627<select id="correct">${options(regions, q.id)}</select></label>
+  <div class="actions"><button class="primary" id="confirm">\u0623\u0624\u0643\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0648\u0627\u0644\u0645\u0648\u0636\u0639</button><button id="dismiss">\u0631\u0641\u0636</button></div>`;
+    return top + (id ? choices(e, id) : `<h2>\u0627\u0643\u062A\u0645\u0644 \u062A\u0648\u062B\u064A\u0642 \u0627\u0644\u0645\u0633\u0627\u0631</h2><p>\u0627\u062D\u0641\u0638 \u0627\u0644\u0632\u064A\u0627\u0631\u0629 \u0623\u0648 \u0627\u062E\u062A\u0631 \u0645\u0648\u0636\u0639\u064B\u0627 \u0644\u0644\u0645\u0631\u0627\u062C\u0639\u0629 \u0623\u0648 \u0627\u0644\u0625\u0636\u0627\u0641\u0629.</p><button id="saveDone" class="primary">\u062D\u0641\u0638 \u0627\u0644\u0632\u064A\u0627\u0631\u0629</button>`);
+  }
+  function renderDiagram(e) {
+    const selected = e.active?.id || e.proposal?.id || e.focusId;
+    document.getElementById("diagram").innerHTML = `<div class="gridmap">${handSVG(e.cells, e.plan, selected, e.hand, true, e.rotation)}
+  <span class="orientation">${e.rotation}\xB0</span></div>
+  <div class="map-key"><span><i>1</i>\u0645\u0642\u062A\u0631\u062D</span><span><i>\u25CF</i>\u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A</span><span><i>\xB7</i>\u0625\u0636\u0627\u0641\u064A</span></div>
+  <label class="all-sites">\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0628\u0627\u0634\u0631 \u0645\u0646 \u0627\u0644\u0623\u0637\u0644\u0633<select id="manual" ${e.active || e.proposal ? "disabled" : ""}>
+  <option value="">\u0627\u062E\u062A\u0631 \u0645\u0646 23 \u0645\u0648\u0636\u0639\u064B\u0627\u2026</option>${options(Object.fromEntries(CELLS.map((c) => [c.id, label(c.id) + (e.cells[c.id] ? " \xB7 \u0645\u0648\u062B\u0651\u0642" : "")])))}</select></label>`;
+  }
+  function renderCorrection(e, id) {
+    document.getElementById("proposed").innerHTML = describeSite(id, e);
   }
   function renderSide(e) {
     const el = (id) => document.getElementById(id);
     if (!el("entry")) return;
-    const a = e.active, q = e.proposal;
-    const regions = Object.fromEntries(
-      CELLS.filter((c) => !e.cells[c.id]).map((c) => [c.id, label(c.id)])
-    );
-    el("diagram").innerHTML = `<div class="gridmap">${handSVG(e.cells, null, a?.id || q?.id, e.hand, true)}</div>`;
-    el("entry").innerHTML = a ? `<div class="eyebrow">RESPONSE</div>${describeSite(a.id)}
- <fieldset><legend>\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0645\u0633\u062A\u0642\u0644\u0629 \xB7 \u0627\u062E\u062A\u064A\u0627\u0631\u064A</legend><div class="checks">${Object.entries(flags).map(
-      ([key, text]) => `<label><input type="checkbox" value="${key}" ${a.flags.includes(key) ? "checked" : ""}>${text}</label>`
-    ).join("")}</div></fieldset>
- <h3>${e.protocol.mode === "swm" ? "\u0647\u0644 \u0634\u064F\u0639\u0631 \u0628\u0627\u0644\u062E\u064A\u0637 \u0627\u0644\u0645\u062D\u062F\u062F\u061F" : "\u0627\u0644\u0648\u0635\u0641 \u0627\u0644\u0630\u0627\u062A\u064A \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u0631\u062C\u0639"}</h3>
- <div class="choices">${RESPONSES[e.protocol.mode].map((r) => `<button data-response="${r}">${responses[r]}</button>`).join("")}</div>
- <button class="link" id="dismiss">\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062A\u0639\u062F\u064A\u0644</button>` : q ? `<div class="eyebrow">PROPOSAL</div>${describeSite(q.id)}
- <p>${q.method === "finger" ? "\u0627\u0642\u062A\u0631\u0627\u062D \u0628\u0639\u062F \u062B\u0627\u0646\u064A\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u062B\u0628\u0627\u062A" : "\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0646 \u0627\u0644\u0623\u0637\u0644\u0633"}. ${q.edge ? "\u0642\u0631\u0628 \u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u061B \u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639." : ""}</p>
- <label>\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0623\u0648 \u0635\u062D\u0651\u062D\u0647\u0627<select id="correct">${options(regions, q.id)}</select></label>
- <div class="actions"><button class="primary" id="confirm">${q.method === "finger" ? "\u0623\u0624\u0643\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0648\u0627\u0644\u0645\u0648\u0636\u0639" : "\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u064A\u062F\u0648\u064A"}</button><button id="dismiss">\u0631\u0641\u0636</button></div>` : `<h2>\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0636\u0639</h2><p>\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u0644\u0627 \u064A\u064F\u0636\u0627\u0641 \u0623\u064A \u0645\u0648\u0636\u0639 \u0642\u0628\u0644 \u062A\u0623\u0643\u064A\u062F\u0647.</p>
- <label>\u062A\u062D\u062F\u064A\u062F \u064A\u062F\u0648\u064A<select id="manual"><option value="">\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u2026</option>${options(regions)}</select></label>`;
+    renderDiagram(e);
+    el("entry").innerHTML = editor(e);
     const entries = Object.entries(e.cells);
-    el("points").innerHTML = `<div class="bar"><h2>\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0641\u062D\u0635</h2><span class="tag">${entries.length + (a && !e.cells[a.id] ? 1 : 0)}</span></div>
- ${a && !e.cells[a.id] ? `<p>${label(a.id)} \xB7 \u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629</p>` : ""}
- ${entries.map(([id, r]) => `<div class="point"><strong>${label(id)}</strong><div>${reading(r)}</div><button data-edit="${id}">\u062A\u0639\u062F\u064A\u0644</button><button class="danger" data-remove="${id}">\u062D\u0630\u0641</button></div>`).join("") || (!a ? '<p class="muted">\u0644\u0645 \u062A\u064F\u0633\u062C\u0651\u0644 \u0645\u0648\u0627\u0636\u0639 \u0628\u0639\u062F.</p>' : "")}`;
+    el("points").innerHTML = `<div class="bar"><h2>\u0627\u0644\u0633\u062C\u0644 \u0627\u0644\u0641\u0639\u0644\u064A</h2><span class="tag">${entries.length}</span></div>
+ ${entries.map(([id, r]) => `<div class="point"><strong>${label(id)}</strong><div>${reading(r)}</div><button data-edit="${id}">\u062A\u0639\u062F\u064A\u0644</button><button class="danger" data-remove="${id}">\u062D\u0630\u0641</button></div>`).join("") || '<p class="muted">\u0627\u0644\u0633\u062C\u0644 \u0641\u0627\u0631\u063A \u062D\u062A\u0649 \u062A\u062E\u062A\u0627\u0631 \u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0623\u0648 \u062A\u0648\u062B\u0651\u0642 \xAB\u0644\u0645 \u064A\u064F\u0641\u062D\u0635\xBB.</p>'}`;
   }
 
   // src/views/home.js
   function safetyView() {
     return `<article class="card prose"><div class="eyebrow">DEMO GUIDE</div><h1>\u062F\u0644\u064A\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629</h1>
  <h2>\u0627\u0628\u062F\u0623 \u0628\u0645\u0644\u0641 \u0627\u0641\u062A\u0631\u0627\u0636\u064A</h2><p>\u062C\u0631\u0651\u0628 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u0641\u064A \u0645\u0644\u0641 DEMO-001\u060C \u0623\u0648 \u0623\u0646\u0634\u0626 \u0631\u0645\u0632\u064B\u0627 \u062A\u062C\u0631\u064A\u0628\u064A\u064B\u0627. \u062D\u062F\u0651\u062F \u0627\u0644\u064A\u062F \u0648\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0648\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0627\u0644\u0632\u064A\u0627\u0631\u0629. \u0644\u0627 \u062A\u0633\u062A\u062E\u062F\u0645 \u0623\u0633\u0645\u0627\u0621 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0645\u0631\u0636\u0649 \u0623\u0648 \u0635\u0648\u0631\u064B\u0627 \u062D\u0642\u064A\u0642\u064A\u0629.</p>
- <h2>\u0648\u062B\u0651\u0642 \u0627\u0644\u0645\u0648\u0636\u0639 \u0648\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629</h2><p>\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u064A\u062F\u0648\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0628\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0641\u0627\u062A\u064A\u062D. \u0639\u0646\u062F \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u062B\u0628\u0651\u062A \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0648\u0642 \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u0643\u0634\u0648\u0641\u0629 \u0648\u062D\u062F\u0647\u0627\u060C \u0648\u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0625\u0630\u0627 \u0641\u064F\u0642\u062F \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0641\u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A. \u0623\u0643\u0651\u062F \u0645\u0643\u0627\u0646 \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0628\u0646\u0641\u0633\u0643 \u062B\u0645 \u0648\u062B\u0651\u0642 \u0645\u0627 \u0623\u064F\u0628\u0644\u063A \u0639\u0646\u0647.</p>
+ <h2>\u0648\u062B\u0651\u0642 \u0627\u0644\u0645\u0648\u0636\u0639 \u0648\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629</h2><p>\u0627\u0644\u0623\u0631\u0642\u0627\u0645 \u0645\u0648\u0627\u0636\u0639 \u0645\u0642\u062A\u0631\u062D\u0629 \u062D\u0633\u0628 \u0627\u0644\u0639\u0635\u0628 \u0641\u064A \u0627\u0644\u0645\u0644\u0641. \u0627\u062A\u0628\u0639\u0647\u0627 \u0628\u0627\u0644\u062A\u0633\u0644\u0633\u0644 \u0623\u0648 \u0627\u062E\u062A\u0631 \u0623\u064A \u0645\u0648\u0636\u0639 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0628\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0641\u0627\u062A\u064A\u062D. \u062F\u0648\u0651\u0631 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0644\u062A\u0646\u0627\u0633\u0628 \u0632\u0627\u0648\u064A\u0629 \u0627\u0644\u0639\u0631\u0636. \u0631\u0627\u062C\u0639 \u0627\u0644\u0627\u0633\u0645 \u0648\u0627\u0644\u0645\u062D\u0641\u0651\u0632\u060C \u0648\u062D\u062F\u0651\u062F \u0623\u064A \u0645\u0644\u0627\u062D\u0638\u0629 \u0642\u0628\u0644 \u0627\u062E\u062A\u064A\u0627\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629. \u064A\u0646\u062A\u0642\u0644 \u0627\u0644\u0645\u0633\u0627\u0631 \u062A\u0644\u0642\u0627\u0626\u064A\u064B\u0627 \u0625\u0644\u0649 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062A\u0627\u0644\u064A. \u0627\u0644\u062A\u062E\u0637\u064A \u0644\u0627 \u064A\u0636\u064A\u0641 \u0634\u064A\u0626\u064B\u0627 \u0644\u0644\u0633\u062C\u0644\u060C \u0648\u0627\u062E\u062A\u064A\u0627\u0631 \xAB\u0644\u0645 \u064A\u064F\u0641\u062D\u0635\xBB \u064A\u0648\u062B\u0651\u0642 \u0647\u0630\u0647 \u0627\u0644\u062D\u0627\u0644\u0629 \u0635\u0631\u0627\u062D\u0629\u064B.</p>
+ <p>\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u062E\u062A\u064A\u0627\u0631\u064A\u0629.  \u0639\u0646\u062F \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u062B\u0628\u0651\u062A \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0648\u0642 \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u0643\u0634\u0648\u0641\u0629 \u0648\u062D\u062F\u0647\u0627\u060C \u0648\u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0625\u0630\u0627 \u0641\u064F\u0642\u062F \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0641\u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A. \u0623\u0643\u0651\u062F \u0645\u0643\u0627\u0646 \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0628\u0646\u0641\u0633\u0643 \u062B\u0645 \u0648\u062B\u0651\u0642 \u0645\u0627 \u0623\u064F\u0628\u0644\u063A \u0639\u0646\u0647.</p>
  <p>\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A \u0648\u0644\u064A\u0633\u062A \u0631\u0623\u0633 \u0623\u062F\u0627\u0629. \u0644\u0627 \u062A\u062B\u0628\u062A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0627\u0644\u062D\u062F\u0648\u062F \u0627\u0644\u062A\u0634\u0631\u064A\u062D\u064A\u0629 \u0645\u0631\u062C\u0639\u064A\u0629 \u0648\u0642\u062F \u062A\u062A\u062F\u0627\u062E\u0644. \u0644\u0645 \u062A\u064F\u0642\u064E\u0633 \u0627\u0644\u062F\u0642\u0629 \u0639\u0644\u0649 \u0623\u0634\u062E\u0627\u0635. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0639\u0646\u062F \u0627\u0644\u0634\u0643.</p>
  <h2>\u0627\u0642\u0631\u0623 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629</h2><p>\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0627\u0644\u0633\u0631\u064A\u0639\u0629 \u0648\u0635\u0641 \u0630\u0627\u062A\u064A \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0645\u0631\u062C\u0639. \u0648\u0636\u0639 Semmes-Weinstein \u064A\u0633\u062C\u0651\u0644 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0628\u062E\u064A\u0637 \u0645\u062D\u062F\u062F \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0647 \u0627\u0644\u0627\u0633\u0645\u064A\u0629\u060C \u0648\u0644\u0627 \u064A\u0633\u062A\u0646\u062A\u062C \u0639\u062A\u0628\u0629 \u062D\u0633\u064A\u0629. \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0644\u0644\u062A\u0648\u0636\u064A\u062D \u0641\u0642\u0637. \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u0645\u062D\u0635\u0648\u0631\u0629 \u0628\u0627\u0644\u064A\u062F \u0648\u0627\u0644\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0648\u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0645\u062A\u0642\u0627\u0631\u0628\u0629 \u0627\u0644\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629.</p>
  <h2>\u062E\u0635\u0648\u0635\u064A\u0629 \u0627\u0644\u0639\u0631\u0636</h2><p>\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0648\u0627\u0644\u0646\u0633\u062E \u063A\u064A\u0631 \u0645\u0634\u0641\u0651\u0631\u0629. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0644\u0642\u0637\u0627\u062A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627. \u064A\u064F\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0639\u0646\u062F \u0637\u0644\u0628\u0647 \u0645\u0646 jsDelivr \u0648Google\u060C \u0648\u064A\u064F\u0639\u0627\u0644\u064E\u062C \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u0642\u062F \u064A\u062A\u0644\u0642\u0649 \u0645\u0632\u0648\u0651\u062F\u0648 \u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 \u0648\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0629. \u0627\u062D\u0630\u0641 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0639\u0631\u0636 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0645\u0634\u062A\u0631\u0643.</p>
@@ -1727,12 +2127,17 @@ footer.shell {
     a.click();
     setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
   }
+  function focusEntry() {
+    const entry = $("#entry");
+    entry.focus({ preventScroll: true });
+    if (matchMedia("(max-width: 950px)").matches || entry.getBoundingClientRect().top < 0)
+      entry.scrollIntoView({ block: "start" });
+  }
   function choose(id) {
-    if (!id || exam.active) return;
-    if (exam.cells[id]) return toast("\u0627\u0644\u0645\u0648\u0636\u0639 \u0645\u0633\u062C\u0644. \u0627\u0633\u062A\u062E\u062F\u0645 \u062A\u0639\u062F\u064A\u0644 \u0644\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629.");
-    exam.proposal = manual(id);
+    if (!id) return;
+    if (!selectSite(exam, id)) return toast("\u0623\u0643\u0645\u0644 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A \u0623\u0648 \u0623\u0644\u063A\u0650\u0647 \u0623\u0648\u0644\u064B\u0627.");
     refresh();
-    $("#correct").focus();
+    focusEntry();
   }
   function finish() {
     const visit = finishReview(current, exam);
@@ -1808,6 +2213,10 @@ footer.shell {
         return;
       case "cancel":
         return go("report");
+      case "backMap":
+        $("#atlas").scrollIntoView();
+        return ($("#diagram").hidden ? $("#stop") : $("#rotate")).focus({ preventScroll: true });
+      case "saveDone":
       case "finish":
         return finish();
       case "cam":
@@ -1823,7 +2232,18 @@ footer.shell {
         return camera.stop();
     }
     if (!exam) return;
-    if (d.cell) return choose(d.cell);
+    if (d.cell || d.site || d.edit) return choose(d.cell || d.site || d.edit);
+    if (t.id === "rotate") {
+      exam.rotation = (exam.rotation + 90) % 360;
+      return renderDiagram(exam);
+    }
+    if (t.id === "skip") {
+      const next = nextOpen(exam, exam.focusId);
+      if (next === exam.focusId) return toast("\u0647\u0630\u0627 \u0622\u062E\u0631 \u0645\u0648\u0636\u0639 \u0645\u062A\u0628\u0642\u064D. \u064A\u0645\u0643\u0646\u0643 \u062D\u0641\u0638 \u0627\u0644\u0632\u064A\u0627\u0631\u0629 \u062F\u0648\u0646\u0647.");
+      exam.focusId = next;
+      refresh();
+      return focusEntry();
+    }
     if (t.id === "dismiss") {
       exam.active = null;
       exam.proposal = null;
@@ -1831,14 +2251,15 @@ footer.shell {
       if (!confirmSite(exam, $("#correct").value)) return;
     } else if (d.response) {
       const flags2 = Array.from(document.querySelectorAll("#entry input:checked"), (el) => el.value);
-      if (!recordResponse(exam, d.response, flags2)) return;
-    } else if (d.edit || d.remove) {
+      if (!respond(exam, d.response, flags2)) return;
+    } else if (d.remove) {
       if (exam.active || exam.proposal) return toast("\u0623\u0643\u0645\u0644 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A \u0623\u0648\u0644\u0627\u064B.");
-      if (d.edit) exam.active = { id: d.edit, ...exam.cells[d.edit] };
-      if (d.remove) delete exam.cells[d.remove];
+      delete exam.cells[d.remove];
+      exam.focusId = d.remove;
     } else return;
     refresh();
-    if (t.id === "confirm" || d.edit) $("#entry input")?.focus();
+    if (t.id === "confirm") $("#entry input")?.focus();
+    else focusEntry();
   });
   document.addEventListener("input", (event) => {
     if (event.target.id === "q") {
@@ -1852,6 +2273,8 @@ footer.shell {
       $("#swm").hidden = $("#swm").disabled = t.value !== "swm";
       $("#quick").hidden = t.value === "swm";
     }
+    if (t.id === "mirror") camera.mirror();
+    if (t.id === "correct") renderCorrection(exam, t.value);
     if (t.id === "manual") choose(t.value);
     if (t.id === "current") {
       visitId = t.value;
