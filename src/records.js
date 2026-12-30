@@ -1,54 +1,40 @@
-// Keep the persisted key and record shapes compatible with existing files.
-export const STORAGE_KEY = 'nrm_site_v2';
+import { KEY, documentFor, parseBackup } from './schema.js';
 
-export function loadPatients() {
-  try {
-    const patients = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    return patients.filter((patient) => !String(patient.code || '').startsWith('DEMO'));
-  } catch {
-    return [];
-  }
+export const uid = () => 'p' + crypto.randomUUID().replaceAll('-', '');
+export function loadPatients(seed) {
+  const text = localStorage.getItem(KEY);
+  return text === null ? seed() : parseBackup(text);
 }
-
-export function savePatients(patients, notify) {
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(patients));
-  } catch {
-    notify('Browser storage unavailable. Export a backup.');
-  }
+export function savePatients(patients) {
+  const text = JSON.stringify(documentFor(patients));
+  parseBackup(text);
+  localStorage.setItem(KEY, text);
 }
-
 export function mergeBackup(patients, text) {
-  // Existing behavior is insert-only by internal ID, even for newer visits.
-  JSON.parse(text).forEach((record) => {
-    if (record && record.id && record.code && !patients.some((p) => p.id == record.id)) {
-      patients.push(record);
-    }
-  });
+  const additions = [];
+  for (const p of parseBackup(text)) {
+    const existing = patients.find((item) => item.id === p.id || item.code === p.code);
+    if (!existing) additions.push(p);
+    else if (JSON.stringify(existing) !== JSON.stringify(p)) throw Error('collision');
+  }
+  return parseBackup(JSON.stringify(documentFor([...patients, ...additions])));
 }
-
-export function matchingPatients(patients, query) {
-  const q = (query || '').trim().toLowerCase();
+export function matchingPatients(patients, query = '') {
   return patients
-    .filter(
-      (p) =>
-        !q || (p.name || '').toLowerCase().includes(q) || (p.code || '').toLowerCase().includes(q),
-    )
+    .filter((p) => p.code.includes(query.trim().toUpperCase()))
     .sort((a, b) => (a.next || '9').localeCompare(b.next || '9'));
 }
-
-export const uid = () => 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-export const byDate = (a, b) => a.date.localeCompare(b.date);
-
-export function reviewHistory(reviews) {
+export const byDate = (a, b) =>
+  a.date.localeCompare(b.date) || (a.createdAt || '').localeCompare(b.createdAt || '');
+export function reviewHistory(reviews, id) {
   const sorted = reviews.slice().sort(byDate);
-  const last = sorted.at(-1);
-  const same = sorted.filter((review) => review.hand == last.hand);
+  const last = sorted.find((v) => v.id === id && id) || sorted.at(-1);
+  const same = sorted.slice(0, sorted.indexOf(last) + 1).filter((v) => v.hand === last.hand);
   return {
     sorted,
     last,
     same,
     previous: same.at(-2),
-    baseline: same.find((review) => review !== last),
+    baseline: same.length > 1 ? same[0] : undefined,
   };
 }

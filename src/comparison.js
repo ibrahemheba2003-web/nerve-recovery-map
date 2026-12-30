@@ -1,68 +1,47 @@
 import { CELLS } from './atlas.js';
+import { distance } from './registration.js';
 
-// The table distinguishes discordance from missing observations. Both have
-// the same outline on the diagram, but separate counts in territory totals.
-export function compareCell(current, previous) {
-  if (!current || !previous) return 'nc';
-  if (current.f?.d || previous.f?.d) return 'flag';
-  if (current.l > previous.l) return 'imp';
-  if (current.l < previous.l) return 'wor';
-  return 'same';
+export function compatible(a, b) {
+  return (
+    !!a &&
+    !!b &&
+    a.hand === b.hand &&
+    ['version', 'mode', 'stimulus', 'ref', 'mark', 'grams'].every(
+      (k) => a.protocol[k] === b.protocol[k],
+    )
+  );
 }
-
-export function changeMap(current, previous) {
-  const changes = {};
-  if (!previous) return changes;
-  for (const { id } of CELLS) {
-    const now = current.cells[id],
-      then = previous.cells[id];
-    if (!now && !then) continue;
-    const result = compareCell(now, then);
-    changes[id] = result === 'flag' ? 'nc' : result;
-  }
-  return changes;
+export function compareCell(now, then) {
+  if (!now || !then) return 'missing';
+  if ([now, then].some((r) => r.response === 'untested')) return 'untested';
+  if (
+    [now, then].some((r) =>
+      r.flags.some((f) => ['discordant', 'uncertain', 'misreferral', 'location'].includes(f)),
+    )
+  )
+    return 'uncertain';
+  // Conservative engineering tolerance in palm widths, not a clinical cutoff.
+  if (distance(now.position, then.position) > 0.09) return 'location';
+  return now.response === then.response ? 'same' : 'different';
 }
-
-export function territoryStats(current, previous) {
-  const result = {};
-  for (const territory of ['median', 'ulnar']) {
-    const totals = {
-      ex: 0,
-      n: [0, 0, 0],
-      nf: null,
-      imp: 0,
-      wor: 0,
-      same: 0,
-      flag: 0,
-      nc: 0,
-      auto: 0,
-      autoNF: 0,
-      pnf: null,
+export function compareVisits(current, previous) {
+  const ok = compatible(current, previous);
+  const rows = CELLS.filter((c) => current.cells[c.id] || previous?.cells[c.id]).map((cell) => {
+    const now = current.cells[cell.id],
+      then = previous?.cells[cell.id];
+    const status = !previous ? 'single' : !ok ? 'protocol' : compareCell(now, then);
+    return { cell, now, then, status, matched: ['same', 'different'].includes(status) };
+  });
+  const matched = rows.filter((row) => row.matched);
+  const stats = {};
+  for (const territory of ['median', 'ulnar', 'mixed']) {
+    const sites = matched.filter((r) => r.cell.t === territory);
+    const count = (key) => sites.filter((r) => r[key].response === 'absent').length;
+    stats[territory] = {
+      n: sites.length,
+      previous: sites.length ? count('then') : null,
+      current: sites.length ? count('now') : null,
     };
-    let previousCount = 0,
-      previousNotFelt = 0;
-    for (const cell of CELLS) {
-      if (cell.t !== territory) continue;
-      const now = current.cells[cell.id];
-      const then = previous && previous.cells[cell.id];
-      if (now) {
-        totals.ex++;
-        totals.n[now.l]++;
-        if (cell.z === 'autonomous') {
-          totals.auto++;
-          if (now.l == 0) totals.autoNF++;
-        }
-      }
-      if (then) {
-        previousCount++;
-        if (then.l == 0) previousNotFelt++;
-      }
-      if (previous && (now || then)) totals[compareCell(now, then)]++;
-    }
-    // Each share uses all examined cells in that visit, including discordant ones.
-    if (totals.ex) totals.nf = totals.n[0] / totals.ex;
-    if (previousCount) totals.pnf = previousNotFelt / previousCount;
-    result[territory] = totals;
   }
-  return result;
+  return { rows, matched: matched.length, stats, compatible: ok };
 }

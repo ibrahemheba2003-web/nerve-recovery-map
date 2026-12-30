@@ -1,45 +1,51 @@
-import { CORE, EXTRA } from './atlas.js';
-import { byDate, uid } from './records.js';
-
-export function createExam(patient, { date, hand, stim, ref }) {
-  const previous = patient.reviews
-    .filter((review) => review.hand == hand)
+import { uid, byDate } from './records.js';
+import { center } from './registration.js';
+import { RESPONSES } from './schema.js';
+export function createExam(patient, { date, hand, protocol }) {
+  const prev = patient.reviews
+    .filter((v) => v.hand === hand && v.date <= date)
     .sort(byDate)
     .at(-1);
-  const order = CORE[patient.nerve].slice();
-  return {
-    pid: patient.id,
-    date,
-    hand,
-    stim,
-    ref,
-    cells: {},
-    order,
-    extra: EXTRA[patient.nerve].slice(),
-    cur: order[0],
-    fl: {},
-    prev: previous || null,
+  return { pid: patient.id, date, hand, protocol, cells: {}, proposal: null, active: null, prev };
+}
+export function manual(id) {
+  return { id, position: center(id), method: 'manual', score: null, edge: false };
+}
+// The only route from a proposal to an observation is explicit confirmation.
+export function confirmSite(exam, id, now = new Date().toISOString()) {
+  const proposal = exam.proposal;
+  if (!proposal || exam.cells[id] || exam.active) return false;
+  const corrected = proposal.id !== id;
+  exam.active = {
+    id,
+    method: proposal.method,
+    position: corrected ? center(id) : proposal.position,
+    score: proposal.score,
+    confirmedAt: now,
+    corrected,
+    flags: proposal.edge && !corrected ? ['location'] : [],
   };
-}
-
-export function recordLevel(exam, level) {
-  if (!exam?.cur) return;
-  exam.cells[exam.cur] = { l: level, f: { ...exam.fl } };
-  exam.fl = {};
-  const plan = exam.order.concat(exam.extra);
-  const index = plan.indexOf(exam.cur);
-  // From an off-plan cell (index -1), resume at the first unrecorded planned cell.
-  exam.cur =
-    plan
-      .slice(index + 1)
-      .concat(plan.slice(0, index))
-      .find((id) => !exam.cells[id]) || null;
-}
-
-export function finishReview(patient, exam) {
-  if (!Object.keys(exam.cells).length) return false;
-  const { date, hand, stim, ref, cells } = exam;
-  patient.reviews.push({ id: uid(), date, hand, stim, ref, cells });
-  patient.reviews.sort(byDate);
+  exam.proposal = null;
   return true;
+}
+export function recordResponse(exam, response, flags, now = new Date().toISOString()) {
+  if (!exam.active || !RESPONSES[exam.protocol.mode].includes(response)) return false;
+  const { id, ...point } = exam.active;
+  exam.cells[id] = { ...point, response, flags, recordedAt: now };
+  exam.active = null;
+  return true;
+}
+export function finishReview(
+  patient,
+  exam,
+  source = 'session',
+  createdAt = new Date().toISOString(),
+) {
+  if (patient.id !== exam.pid || exam.active || exam.proposal || !Object.keys(exam.cells).length)
+    return false;
+  const { date, hand, protocol, cells } = exam;
+  const visit = { id: uid(), date, hand, protocol, cells, createdAt, source };
+  patient.reviews.push(visit);
+  patient.reviews.sort(byDate);
+  return visit;
 }

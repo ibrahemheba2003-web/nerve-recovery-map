@@ -1,91 +1,87 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { matchingPatients, mergeBackup, reviewHistory } from '../src/records.js';
-import { createExam, recordLevel, finishReview } from '../src/exam.js';
-
-test('search orders upcoming visits first without reordering stored patients', () => {
-  const patients = [
-    { code: 'CASE-A' },
-    { code: 'CASE-B', next: '2025-02-01' },
-    { code: 'CASE-C', next: '2025-01-10' },
-  ];
+import { createExam, manual, confirmSite, recordResponse, finishReview } from '../src/exam.js';
+import { demo, quick } from '../src/demo.js';
+import { documentFor, parseBackup } from '../src/schema.js';
+const encode = (p) => JSON.stringify(documentFor(p));
+test('search orders upcoming reviews without mutating storage', () => {
+  const p = demo();
+  p[1].next = '2026-11-16';
   assert.deepEqual(
-    matchingPatients(patients, '  case-').map((p) => p.code),
-    ['CASE-C', 'CASE-B', 'CASE-A'],
+    matchingPatients(p, ' demo-').map((x) => x.code),
+    ['DEMO-002', 'DEMO-001'],
   );
-  assert.equal(patients[0].code, 'CASE-A');
+  assert.equal(p[0].code, 'DEMO-001');
 });
-
-test('backup ignores repeated internal IDs but permits repeated patient codes', () => {
-  const first = { id: 'a', code: 'TEST', reviews: [] };
-  const patients = [first];
-  const second = { ...first, id: 'b' };
-  mergeBackup(patients, JSON.stringify([{ ...first, name: 'Newer' }, second, second, null, {}]));
-  assert.deepEqual(patients, [first, second]);
-  assert.throws(() => mergeBackup(patients, '{'), SyntaxError);
-  assert.throws(() => mergeBackup(patients, '{}'), TypeError);
-  assert.equal(patients.length, 2);
+test('stable duplicate import is idempotent and conflicts are atomic', () => {
+  const [a, b] = demo(),
+    rows = [a];
+  assert.deepEqual(mergeBackup(rows, encode([a, b])), [a, b]);
+  for (const incoming of [
+    { ...b, code: a.code },
+    { ...b, id: a.id },
+    { ...a, reviews: [] },
+  ])
+    assert.throws(() => mergeBackup(rows, encode([incoming])), /collision/);
+  assert.deepEqual(rows, [a]);
 });
-
-test('same-day order is stable and the opposite hand never supplies a baseline', () => {
-  const visit = (date, hand) => ({ date, hand, cells: {} });
-  const oldest = visit('2025-01-01', 'L'),
-    first = visit('2025-01-02', 'R');
-  const next = visit('2025-01-03', 'R'),
-    last = visit('2025-01-03', 'R');
-  const source = [next, oldest, first, last];
-  const history = reviewHistory(source);
-  assert.deepEqual(history.sorted, [oldest, first, next, last]);
-  assert.equal(history.previous, next);
-  assert.equal(history.last, last);
-  assert.equal(history.baseline, first);
-  assert.equal(source[0], next);
+test('same-day ordering and previous selection stay on the same hand', () => {
+  const a = { hand: 'R', date: '2026-01-01' },
+    b = { ...a, hand: 'L' },
+    c = { ...a };
+  const history = reviewHistory([a, b, c]);
+  assert.equal(history.last, c);
+  assert.equal(history.previous, a);
+  assert.equal(history.baseline, a);
   assert.equal(reviewHistory([]).last, undefined);
 });
-
-test('backdated exam uses latest same-hand visit for prompts and saves in date order', () => {
-  const later = { hand: 'R', date: '2025-02-01', cells: {} };
-  const patient = {
-    id: 'fixture',
-    nerve: 'median',
-    reviews: [later, { hand: 'L', date: '2025-04-01' }],
-  };
-  const options = { hand: 'R', date: '2025-01-01', stim: 'Other', ref: 'Unaffected hand' };
-  const exam = createExam(patient, options);
-  assert.equal(exam.prev, later);
-  assert.equal(finishReview(patient, exam), false);
-  exam.fl = { p: true, m: true };
-  recordLevel(exam, 0);
-  assert.deepEqual(exam.fl, {});
-  assert.equal(finishReview(patient, exam), true);
-  const { id, ...saved } = patient.reviews[0];
-  assert.match(id, /^p/);
-  assert.deepEqual(saved, {
-    ...options,
-    cells: { thumb_pad_r: { l: 0, f: { p: true, m: true } } },
-  });
+test('backdated exams cannot use future visits as prompts', () => {
+  const [p] = demo();
+  const e = createExam(p, { hand: 'R', date: '2026-01-01', protocol: quick });
+  assert.equal(e.prev, undefined);
+  assert.equal(finishReview(p, e), false);
+  e.proposal = manual('thenar');
+  confirmSite(e, 'thenar');
+  recordResponse(e, 'reduced', ['pain', 'allodynia']);
+  const v = finishReview(p, e);
+  assert.equal(p.reviews[0], v);
+  assert.deepEqual(v.cells.thenar.flags, ['pain', 'allodynia']);
 });
-
-test('guided plan wraps, includes the extra cell and allows revisions after completion', () => {
-  const exam = createExam({ id: 'fixture', nerve: 'ulnar', reviews: [] }, { hand: 'R' });
-  exam.cur = 'hypo';
-  recordLevel(exam, 0);
-  for (const id of [
-    'little_pad_r',
-    'little_pad_u',
-    'ring_pad_u',
-    'little_mid',
-    'little_prox',
-    'palm_u',
+test('empty plan, manual confirmation, duplicate prevention and revision', () => {
+  const p = demo()[0],
+    e = createExam(p, { hand: 'R', date: '2026-12-01', protocol: quick });
+  assert.deepEqual(e.cells, {});
+  assert.equal(e.active, null);
+  e.proposal = manual('hypo');
+  assert.equal(recordResponse(e, 'similar', []), false);
+  assert.ok(confirmSite(e, 'hypo'));
+  assert.equal(finishReview(p, e), false);
+  assert.equal(recordResponse(e, 'detected', []), false);
+  recordResponse(e, 'absent', []);
+  e.proposal = manual('hypo');
+  assert.equal(confirmSite(e, 'hypo'), false);
+  e.active = { id: 'hypo', ...e.cells.hypo };
+  recordResponse(e, 'similar', []);
+  assert.deepEqual(Object.keys(e.cells), ['hypo']);
+});
+test('old formats, extra identifying fields and malformed nested backups fail closed', () => {
+  for (const text of ['null', '[{}]', '{', '{}', '{"schema":2}'])
+    assert.throws(() => parseBackup(text));
+  for (const change of [
+    (p) => (p.code = '<img>'),
+    (p) => (p.name = 'fixture'),
+    (p) => (p.id = '"><svg>'),
+    (p) => (p.reviews[0].hand = '<i>'),
+    (p) => (p.reviews[0].date = '2026-02-31'),
+    (p) => (p.reviews[0].protocol.mode = 'toString'),
+    (p) => (p.reviews[0].cells.constructor = {}),
+    (p) => (p.reviews[0].cells.thenar.response = 'x'),
+    (p) => (p.reviews[0].cells.thenar.flags = ['wrong']),
+    (p) => (p.reviews[0].cells.thenar.position.x = null),
   ]) {
-    assert.equal(exam.cur, id);
-    recordLevel(exam, 1);
+    const patients = demo();
+    change(patients[0]);
+    assert.throws(() => parseBackup(encode(patients)));
   }
-  assert.equal(exam.cur, null);
-  recordLevel(exam, 2);
-  assert.equal(Object.keys(exam.cells).length, 7);
-  exam.cur = 'hypo';
-  recordLevel(exam, 2);
-  assert.deepEqual(exam.cells.hypo, { l: 2, f: {} });
-  assert.equal(exam.cur, null);
 });
