@@ -1,0 +1,241 @@
+{
+  "browser": "156.0.8078.79",
+  "node": "v24.22.3",
+  "viewport": {
+    "width": 1440,
+    "height": 960
+  },
+  "sha256": {
+    "original": "f5c8f4da066997bbe06e3159a580674c6542dd6227f1db592e6299c9a19fd32b",
+    "previous": "25dc6e960fd433af3cf5d6d697ef2a11af7bbbbd6aeff4260de774ec2d8cbe47",
+    "guided": "0dce89a06b4bab3a9bf410153509e2d86bb96739fa4ef293261526fae4bf27ec"
+  },
+  "sites": [
+    "thumb_pad_r",
+    "thumb_pad_u",
+    "index_pad_r",
+    "index_pad_u",
+    "middle_pad_r",
+    "middle_pad_u",
+    "ring_pad_r",
+    "index_mid",
+    "middle_mid",
+    "palm_r",
+    "thenar"
+  ],
+  "levels": [
+    2,
+    1,
+    0,
+    1,
+    1,
+    2,
+    2,
+    0,
+    1,
+    0,
+    2
+  ],
+  "painIndex": 3,
+  "medians": {
+    "original": {
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1038.5,
+      "examMs": 873
+    },
+    "previous": {
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 2890,
+      "examMs": 2486.5
+    },
+    "guided": {
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1578.5,
+      "examMs": 1168
+    }
+  },
+  "probes": {
+    "original": {
+      "demoCodeVisible": false,
+      "emptyBlocked": true,
+      "keyboardSelect": false
+    },
+    "previous": {
+      "demoCodeVisible": true,
+      "emptyBlocked": true,
+      "keyboardSelect": true
+    },
+    "guided": {
+      "demoCodeVisible": true,
+      "emptyBlocked": true,
+      "keyboardSelect": true
+    }
+  },
+  "rows": [
+    {
+      "round": 1,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1770,
+      "examMs": 1477,
+      "verified": true
+    },
+    {
+      "round": 1,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 2738,
+      "examMs": 2319,
+      "verified": true
+    },
+    {
+      "round": 1,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1530,
+      "examMs": 976,
+      "verified": true
+    },
+    {
+      "round": 2,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1479,
+      "examMs": 1218,
+      "verified": true
+    },
+    {
+      "round": 2,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 2436,
+      "examMs": 2072,
+      "verified": true
+    },
+    {
+      "round": 2,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1201,
+      "examMs": 1105,
+      "verified": true
+    },
+    {
+      "round": 3,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 3701,
+      "examMs": 3149,
+      "verified": true
+    },
+    {
+      "round": 3,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1627,
+      "examMs": 1118,
+      "verified": true
+    },
+    {
+      "round": 3,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 972,
+      "examMs": 847,
+      "verified": true
+    },
+    {
+      "round": 4,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 851,
+      "examMs": 710,
+      "verified": true
+    },
+    {
+      "round": 4,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1780,
+      "examMs": 1281,
+      "verified": true
+    },
+    {
+      "round": 4,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 2473,
+      "examMs": 1986,
+      "verified": true
+    },
+    {
+      "round": 5,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1303,
+      "examMs": 936,
+      "verified": true
+    },
+    {
+      "round": 5,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1059,
+      "examMs": 894,
+      "verified": true
+    },
+    {
+      "round": 5,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 3042,
+      "examMs": 2654,
+      "verified": true
+    },
+    {
+      "round": 6,
+      "version": "previous",
+      "actions": 37,
+      "examActions": 35,
+      "totalMs": 3586,
+      "examMs": 3022,
+      "verified": true
+    },
+    {
+      "round": 6,
+      "version": "original",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1018,
+      "examMs": 852,
+      "verified": true
+    },
+    {
+      "round": 6,
+      "version": "guided",
+      "actions": 15,
+      "examActions": 13,
+      "totalMs": 1683,
+      "examMs": 1253,
+      "verified": true
+    }
+  ]
+}

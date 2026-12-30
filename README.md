@@ -7,6 +7,7 @@
 - [العرض التجريبي المباشر عبر HTTPS](https://ibrahemheba2003-web.github.io/nerve-recovery-map/)
 - [دليل الاستخدام بالعربية](docs/USER_GUIDE.md)
 - [Clinical review and engineering limitations](docs/CLINICAL_REVIEW.md)
+- [مقارنة مسارات الفحص](docs/WORKFLOW_COMPARISON.md)
 - [Verification report](docs/TEST_REPORT.md)
 - [YouthX submission checklist](docs/YOUTHX.md)
 
@@ -14,7 +15,7 @@
 
 Open the generated `index.html` in a modern browser for the manual demo. For a local server run `python3 -m http.server 8000 --bind 127.0.0.1` in the project folder and open `http://localhost:8000/`. The optional camera requires HTTPS or localhost and network access for MediaPipe. No runtime server receives the observations. The camera downloads external code and a model. Local storage and exported files are unencrypted. Use a separate browser profile with no sensitive data.
 
-The first example has two simulated visits. Start a new visit, choose the side and protocol, then confirm sites individually. Quick observations describe a subjective comparison. SWM records a stated detection response to one nominal filament per visit. Colors only help read the table. The report uses the browser's Print to PDF feature. The prototype does not attempt to identify an instrument tip or use voice input.
+The first example has two simulated visits. Start a new visit, choose the side and protocol, then follow the 11 median or 7 ulnar suggestions from the original guided prototype. Select any of 23 locations, review the region, check any flags and choose a response to confirm the displayed site and advance. Suggestions and skips stay out of the record. An explicit “not tested” entry is excluded from comparisons. Camera proposals require separate confirmation of contact and location. Quick observations describe a subjective comparison. SWM records a stated detection response to one nominal filament per visit. Colors only help read the table. The report uses the browser's Print to PDF feature. The prototype does not attempt to identify an instrument tip or use voice input.
 
 ## Development
 
@@ -26,9 +27,10 @@ npx playwright install chromium
 npm run build
 npm run check
 npm run test:baseline
+node scripts/compare-workflows.js
 ```
 
-With system Chromium, skip the download and set `CHROMIUM_PATH` to its executable for both browser commands. `npm run check` verifies the generated file before running Node and Playwright tests. The baseline script requires Git, tar and the full history including `1ef66af`. It extracts that exact source and test suite into a temporary directory and does not change the working branch.
+With system Chromium, skip the download and set `CHROMIUM_PATH` to its executable for all browser commands. `npm run check` verifies the generated file before running Node and Playwright tests. The baseline script requires Git, tar and the full history including `1ef66af`. It extracts that exact source and test suite into a temporary directory and does not change the working branch. The offline comparison also needs history for the [original HTML](https://github.com/ibrahemheba2003-web/nerve-recovery-map/blob/71d28eeda1911c89d345683e774a18906aa8834b/index.html) at `71d28ee` and the previous release at `e2e1ec7`. Keep archived prototypes isolated from any sensitive storage.
 
 Edit `src/` and regenerate root `index.html` with `npm run build`. The browser app bundles without a framework. Records, schema, examination state, comparison, registration, tracking, camera lifecycle and views are separate modules.
 
