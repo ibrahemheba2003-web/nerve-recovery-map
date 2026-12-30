@@ -4,6 +4,7 @@
 
 **بيانات مصطنعة فقط.** لا تستخدم أسماء أو أرقام مرضى أو صورًا حقيقية. لا يشخّص النموذج إصابة ولا يقيس تجدد الأعصاب ولا يتنبأ بالنتائج ولا يوصي بالعلاج. لم يُتحقق من دقته سريريًا.
 
+- [العرض التجريبي المباشر عبر HTTPS](https://ibrahemheba2003-web.github.io/nerve-recovery-map/)
 - [دليل الاستخدام بالعربية](docs/USER_GUIDE.md)
 - [Clinical review and engineering limitations](docs/CLINICAL_REVIEW.md)
 - [Verification report](docs/TEST_REPORT.md)
