@@ -245,3 +245,64 @@ test('simulated MediaPipe results select a cell after dwell and require a manual
   expect(await page.evaluate(() => window.stops)).toBe(1);
   expect((await records(page))[0].reviews[0].cells).toEqual({ index_pad_r: { l: 2, f: {} } });
 });
+
+test('blocked browser storage warns on save but keeps an in-memory file', async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, 'localStorage', {
+      get() {
+        throw new Error('unavailable');
+      },
+    });
+  });
+  await page.reload();
+  await click(page, 'Clinic');
+  await create(page);
+  await expect(page.locator('.toast')).toHaveText('Browser storage unavailable. Export a backup.');
+  await expect(page.locator('#rows')).toContainText('TEST-001');
+});
+
+test('existing startup filter excludes DEMO-prefixed IDs and handles broken storage', async ({
+  page,
+}) => {
+  await create(page, 'DEMO-001');
+  await create(page, 'TEST-004');
+  await page.reload();
+  await click(page, 'Clinic');
+  await expect(page.locator('[data-open]')).toHaveCount(1);
+  await expect(page.locator('#rows')).toContainText('TEST-004');
+  await page.evaluate((k) => localStorage.setItem(k, '{'), key);
+  await page.reload();
+  await click(page, 'Clinic');
+  await expect(page.locator('#rows')).toContainText('No patients yet.');
+});
+
+test('report dispatches print and Safety returns to the non-diagnostic notice', async ({
+  page,
+}) => {
+  await create(page);
+  await click(page, 'Open');
+  await page.evaluate(() => {
+    window.print = () => {
+      window.printRequested = true;
+    };
+  });
+  await click(page, 'Print report');
+  expect(await page.evaluate(() => window.printRequested)).toBe(true);
+  await click(page, 'Safety');
+  await expect(page.locator('#safety')).toContainText('does not measure stimulus force, diagnose');
+});
+
+test('existing limitation: Safety leaves the active stream running until normal navigation', async ({
+  page,
+}) => {
+  await create(page);
+  await click(page, 'Open');
+  await start(page);
+  await mockVideo(page);
+  await click(page, 'Start camera');
+  await expect(page.locator('#cst')).toContainText('Tracking could not load');
+  await click(page, 'Safety');
+  expect(await page.evaluate(() => window.stops)).toBe(0);
+  await click(page, 'Clinic');
+  expect(await page.evaluate(() => window.stops)).toBe(1);
+});

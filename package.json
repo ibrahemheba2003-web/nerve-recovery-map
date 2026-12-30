@@ -6,8 +6,10 @@
     "node": ">=22"
   },
   "scripts": {
+    "build": "node build.js",
     "test": "node --test tests/*.test.js",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test",
+    "check": "node build.js --check && npm test && npm run test:browser"
   },
   "devDependencies": {
     "@playwright/test": "1.66.1",
