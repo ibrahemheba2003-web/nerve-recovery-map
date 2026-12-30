@@ -471,3 +471,51 @@ test('mobile map rotates through all quadrants without changing the selected ana
   expect(v.hand).toBe('L');
   expect(Object.keys(v.cells)).toEqual(['ring_pad_u']);
 });
+
+test('mirrored source requires explicit correction, revokes lock on change and returns to guide', async ({
+  page,
+}) => {
+  await start(page, 'R');
+  await video(page);
+  await expect(page.locator('#cst[data-warning]')).toContainText('انعكاس');
+  await expect(page.locator('#lock')).toBeDisabled();
+  await page.check('#mirror');
+  await page.click('#lock');
+  await expect(page.locator('#cst')).toContainText('مثبّتة');
+  await page.uncheck('#mirror');
+  await expect(page.locator('#lock')).toBeDisabled();
+  await expect(page.locator('#cst[data-warning]')).toContainText('انعكاس');
+  await page.click('#stop');
+  await expect(page.locator('[data-cell]')).toHaveCount(23);
+  await expect(page.locator('#points .point')).toHaveCount(0);
+  await page.click('[data-response=reduced]');
+  await page.click('#finish');
+  expect((await saved(page)).patients[0].reviews.at(-1).hand).toBe('R');
+});
+test('an uncertain view revokes an unconfirmed camera location, never counts it or silently re-locks', async ({
+  page,
+}) => {
+  await start(page, 'L');
+  await video(page);
+  await page.click('#lock');
+  await page.evaluate(() => {
+    const finger = Array.from({ length: 21 }, () => ({ x: 0.8, y: 0.9 }));
+    finger[8] = { x: 105.5 / 300, y: 142 / 350 };
+    window.hands.push(finger);
+  });
+  await expect(page.locator('#confirm')).toBeVisible({ timeout: 6000 });
+  await page.selectOption('#correct', 'ring_pad_u');
+  await expect(page.locator('.territory')).toContainText('Ulnar');
+  await page.evaluate(() => {
+    window.hands.pop();
+    window.hands[0] = window.hands[0].map((p) => ({ ...p, x: p.x * 0.5 }));
+  });
+  await expect(page.locator('#cst[data-warning]')).toContainText('الثقة');
+  await expect(page.locator('#confirm')).toHaveCount(0);
+  await expect(page.locator('#points .tag')).toHaveText('0');
+  await page.evaluate(() => {
+    window.hands[0] = window.hands[0].map((p) => ({ ...p, x: p.x * 2 }));
+  });
+  await expect(page.locator('#cst')).toContainText('اضغط');
+  await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', 'thumb_pad_r');
+});

@@ -3,31 +3,61 @@ import { distance, frame, localMap, region } from './registration.js';
 export const DWELL_MS = 2000;
 export const MAX_GAP = 350;
 const palm = [0, 5, 9, 13, 17];
+// Correct a mirrored *source* before estimating side and anatomical coordinates.
+// The caller draws through the inverse reflection onto the unmodified feed.
+export function cameraPoints(landmarks, width, height, mirrored) {
+  return landmarks.map(({ x, y }) => ({ x: (mirrored ? 1 - x : x) * width, y: y * height }));
+}
 export function describe(points, category) {
-  if (points?.length !== 21 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
+  if (points?.length !== 21 || !points.every((p) => Number.isFinite(p?.x) && Number.isFinite(p?.y)))
     return null;
   const axes = frame(points);
-  if (!axes || axes.width < 40 || !Number.isFinite(category?.score) || category.score < 0.8)
+  if (
+    !axes ||
+    axes.width < 40 ||
+    !Number.isFinite(category?.score) ||
+    category.score < 0.8 ||
+    category.score > 1 ||
+    !['Right', 'Left'].includes(category.categoryName)
+  )
     return null;
   const shape = points.map(axes.project);
+  // Reject conspicuous foreshortening, crossed knuckles and edge-on views.
+  // These bounds screen for ambiguous projections. They do not estimate 3D pose.
+  if (
+    shape[9].y < 0.7 ||
+    shape[9].y > 1.55 ||
+    shape[17].x - shape[5].x < 0.82 ||
+    ![9, 13, 17].every((i) => shape[i].x - shape[i - 4].x > 0.11)
+  )
+    return null;
   if (![8, 12, 16, 20].every((i) => shape[i].y > shape[i - 2].y + 0.16)) return null;
   const map = localMap(points);
   if (!map) return null;
-  return { points, shape, axes, map, label: category.categoryName, score: category.score };
+  const pivot = palm.reduce(
+    (center, i) => ({
+      x: center.x + points[i].x / palm.length,
+      y: center.y + points[i].y / palm.length,
+    }),
+    { x: 0, y: 0 },
+  );
+  return { points, pivot, shape, axes, map, label: category.categoryName, score: category.score };
 }
 
 // This transient signature only follows one presentation. Never reacquire after loss.
-function cost(anchor, hand) {
+function cost(anchor, hand, consecutive = false) {
   if (!hand || anchor.label !== hand.label || anchor.axes.side !== hand.axes.side) return Infinity;
   const scale = Math.abs(hand.axes.width / anchor.axes.width - 1);
-  const shift =
-    Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width;
+  // Allow gradual rotation around the palm but never a large one-frame jump.
+  const shift = consecutive
+    ? Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width
+    : distance(anchor.pivot, hand.pivot) / anchor.axes.width;
   const pose = anchor.shape.reduce((s, p, i) => s + distance(p, hand.shape[i]), 0) / 21;
   return scale > 0.2 || shift > 0.36 || pose > 0.18 ? Infinity : scale + shift + pose;
 }
 export function match(lock, candidates) {
   const eligible = candidates.filter(
-    (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h) < 0.36,
+    (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h, true) < 0.36,
   );
   if (eligible.length !== 1) return null;
   const hand = eligible[0];
@@ -74,7 +104,14 @@ export function track(lock, hands, now, blocked) {
     )
   )
     return null;
-  const hit = tip && other.score >= 0.8 && region(patient.map, tip);
+  const hit =
+    tip &&
+    Number.isFinite(tip.x) &&
+    Number.isFinite(tip.y) &&
+    Number.isFinite(other.score) &&
+    other.score >= 0.8 &&
+    other.score <= 1 &&
+    region(patient.map, tip);
   if (!hit || hit.id !== lock.proposedSite) lock.proposedSite = null;
   const candidate = hit
     ? {

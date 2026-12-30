@@ -255,6 +255,7 @@ document.addEventListener('change', async (event) => {
     $('#swm').hidden = $('#swm').disabled = t.value !== 'swm';
     $('#quick').hidden = t.value === 'swm';
   }
+  if (t.id === 'mirror') camera.mirror();
   if (t.id === 'correct') renderCorrection(exam, t.value);
   if (t.id === 'manual') choose(t.value);
   if (t.id === 'current') {

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atlas, SCHEMATIC, CELLS, CELL_BY_ID, CORE, EXTRA } from '../src/atlas.js';
-import { describe, match, track, dwell } from '../src/tracking.js';
+import { cameraPoints, describe, match, track, dwell } from '../src/tracking.js';
 import { frame, region, localMap, distance } from '../src/registration.js';
 import { handSVG } from '../src/views/hand.js';
 
@@ -114,4 +114,61 @@ test('a rejected suggestion needs a new approach and uncertain overlapping palms
     track(state, [hands[0], { description: null, points: SCHEMATIC, score: 0.3 }], 6200),
     null,
   );
+});
+
+test('slow rotation in either direction preserves the lock and normalized site coordinates for both hands', () => {
+  for (const side of ['L', 'R']) {
+    const turn = (degrees) => {
+      const a = (degrees * Math.PI) / 180,
+        cos = Math.cos(a),
+        sin = Math.sin(a);
+      return hand(
+        SCHEMATIC.map(({ x, y }) => {
+          const dx = (x - 165) * (side === 'R' ? -1 : 1),
+            dy = y - 229;
+          return { x: 400 + cos * dx - sin * dy, y: 400 + sin * dx + cos * dy };
+        }),
+      );
+    };
+    const origin = turn(0),
+      state = { origin, previous: origin };
+    assert.equal(origin.axes.side, side);
+    assert.equal(match(state, [turn(90)]), null);
+    for (let d = 5; d <= 360; d += 5) {
+      const h = turn(side === 'R' ? d : -d);
+      assert.equal(match(state, [h]), h);
+      for (const { id } of CELLS) {
+        assert.ok(distance(h.axes.project(h.map[id]), origin.axes.project(origin.map[id])) < 1e-8);
+      }
+    }
+  }
+});
+test('sensor mirroring is corrected before anatomical mapping, distorted views fail closed', () => {
+  const mirrored = SCHEMATIC.map(({ x, y }) => ({ x: 1 - x / 640, y: y / 480 }));
+  assert.equal(hand(cameraPoints(mirrored, 640, 480, false)).axes.side, 'R');
+  const h = hand(cameraPoints(mirrored, 640, 480, true));
+  assert.equal(h.axes.side, 'L');
+  for (const { id } of CELLS) assert.equal(region(h.map, hand().map[id]).id, id);
+  assert.equal(hand(SCHEMATIC.map(({ x, y }) => ({ x: x * 0.5, y }))), null);
+  assert.equal(hand(SCHEMATIC.map(({ x, y }) => ({ x, y: y * 0.5 }))), null);
+  const crossed = structuredClone(SCHEMATIC);
+  [crossed[9], crossed[13]] = [crossed[13], crossed[9]];
+  assert.equal(hand(crossed), null);
+  assert.equal(hand(SCHEMATIC, 1.2), null);
+});
+test('uncertain submitted pointer cannot start a dwell or produce a suggestion', () => {
+  const state = locked(),
+    patient = hand();
+  const points = SCHEMATIC.map((p) => ({ x: p.x + 150, y: p.y }));
+  points[8] = patient.map.hypo;
+  for (let t = 0; t <= 2600; t += 200) {
+    const r = track(
+      state,
+      [{ description: patient }, { points, score: 0.35, description: null }],
+      t,
+    );
+    assert.equal(r.candidate, null);
+    assert.equal(r.progress, 0);
+    assert.equal(r.proposal, null);
+  }
 });

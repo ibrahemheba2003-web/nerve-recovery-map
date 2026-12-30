@@ -1,4 +1,4 @@
-import { describe, track, MAX_GAP } from './tracking.js';
+import { cameraPoints, describe, track, MAX_GAP } from './tracking.js';
 import { $ } from './ui.js';
 
 async function model() {
@@ -18,8 +18,18 @@ async function model() {
     minHandPresenceConfidence: 0.7,
   });
 }
-function status(text) {
-  if ($('#cst')) $('#cst').textContent = text;
+function status(text, warning = false) {
+  const el = $('#cst');
+  if (!el) return;
+  if (el.textContent !== text) el.textContent = text;
+  el.toggleAttribute('data-warning', warning);
+}
+function lockMessage(hands) {
+  if (!hands.length) return 'لم تظهر اليد. أظهر باطن الكف وحده أو استخدم الخريطة.';
+  if (hands.length !== 1) return 'ظهرت أكثر من يد. أظهر الكف المختارة وحدها لإعادة التثبيت.';
+  if (!hands[0].description)
+    return 'الثقة غير كافية. توقّف التتبّع. افتح الكف وقلّل ميلها أو استخدم الخريطة.';
+  return 'اتجاه الكف لا يطابق اليد المختارة. راجع الجانب وانعكاس البث قبل التثبيت.';
 }
 function release(stream) {
   stream?.getTracks().forEach((t) => t.stop());
@@ -43,6 +53,7 @@ export function createCamera(getExam, refresh) {
     }
     if ($('#cam')) {
       $('#cam').disabled = false;
+      $('#rotate').hidden = false;
       $('#live').hidden = true;
       $('#lock').disabled = true;
       $('#stop').hidden = true;
@@ -56,6 +67,7 @@ export function createCamera(getExam, refresh) {
     }
   }
   function pause(s) {
+    s.canvas.getContext('2d').clearRect(0, 0, s.canvas.width, s.canvas.height);
     s.lock = null;
     s.hands = [];
     const exam = getExam();
@@ -65,7 +77,12 @@ export function createCamera(getExam, refresh) {
     }
     $('#lock').disabled = true;
     $('#meter').value = 0;
-    status('توقّف التتبّع. أظهر الكف وحدها ثم أعد التثبيت.');
+    status('توقّف التتبّع بسبب الغموض أو الفقد. أظهر الكف وحدها ثم أعد التثبيت.', true);
+  }
+  function mirror() {
+    if (!session) return;
+    pause(session);
+    session.mirrored = $('#mirror').checked;
   }
   function lock() {
     const s = session;
@@ -101,24 +118,29 @@ export function createCamera(getExam, refresh) {
           canvas.height = video.videoHeight;
         }
         const ctx = canvas.getContext('2d');
+        ctx.setTransform(s.mirrored ? -1 : 1, 0, 0, 1, s.mirrored ? canvas.width : 0, 0);
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const result = detector.detectForVideo(video, now);
         s.hands = (result.landmarks || []).map((landmarks, i) => {
-          const points = landmarks.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height }));
+          const points = cameraPoints(landmarks, canvas.width, canvas.height, s.mirrored);
+          const visible = points.every(
+            (p) => p.x >= 0 && p.x <= canvas.width && p.y >= 0 && p.y <= canvas.height,
+          );
           const category = (result.handedness ?? result.handednesses)?.[i]?.[0];
-          return { points, description: describe(points, category), score: category?.score };
+          return {
+            points,
+            description: visible ? describe(points, category) : null,
+            score: visible ? category?.score : 0,
+          };
         });
         const exam = getExam();
         const solo = s.hands.length === 1 && s.hands[0].description?.axes.side === exam.hand;
         $('#lock').disabled = !solo;
         if (!s.lock) {
-          status(
-            solo
-              ? 'الكف ظاهرة. اضغط تثبيت اليد.'
-              : 'أظهر راحة اليد المختارة وحدها والأصابع مفرودة، دون انعكاس.',
-          );
+          status(solo ? 'الكف ظاهرة. اضغط تثبيت اليد.' : lockMessage(s.hands), !solo);
         } else {
-          const state = track(s.lock, s.hands, now, exam.active || exam.proposal);
+          const annotating = !!$('#entry input:checked');
+          const state = track(s.lock, s.hands, now, exam.active || exam.proposal || annotating);
           if (!state) {
             pause(s);
           } else {
@@ -132,7 +154,7 @@ export function createCamera(getExam, refresh) {
             };
             for (const mark of [0, 5, 9, 13, 17]) dot(patient.points[mark], 6, '#5efcd9');
             if (tip && candidate) dot(tip, 16, '#ffe495');
-            const highlighted = exam.active?.id || exam.proposal?.id;
+            const highlighted = exam.active?.id || $('#correct')?.value;
             if (highlighted) dot(patient.map[highlighted], 21, '#fff');
             $('#meter').value = progress;
             if (proposal && !exam.cells[proposal.id]) {
@@ -140,17 +162,23 @@ export function createCamera(getExam, refresh) {
               refresh();
             }
             const duplicate = candidate && exam.cells[candidate.id];
-            status(
-              exam.active
-                ? 'سجّل الاستجابة'
-                : exam.proposal
-                  ? 'راجع الموضع المقترح وأكّد التلامس'
-                  : duplicate
-                    ? 'الموضع مسجّل بالفعل'
-                    : candidate
-                      ? 'ثبّت سبابة الفاحص لثانيتين'
-                      : 'اليد مثبّتة. ضع سبابة الفاحص عند موضع واضح.',
-            );
+            const ambiguous = s.hands.length > 1 && !candidate;
+            if (ambiguous && !exam.active && !exam.proposal) {
+              status('المؤشر غير واضح أو خارج المنطقة. لا اقتراح. استخدم المسار الموجّه.', true);
+            } else
+              status(
+                exam.active
+                  ? 'سجّل الاستجابة'
+                  : exam.proposal
+                    ? 'راجع الموضع المقترح وأكّد التلامس'
+                    : annotating
+                      ? 'أكمل الاستجابة اليدوية أولًا'
+                      : duplicate
+                        ? 'الموضع مسجّل بالفعل'
+                        : candidate
+                          ? 'ثبّت سبابة الفاحص لثانيتين'
+                          : 'اليد مثبّتة. ضع سبابة الفاحص عند موضع واضح.',
+              );
           }
         }
       }
@@ -162,7 +190,7 @@ export function createCamera(getExam, refresh) {
   }
   async function start() {
     if (session || !getExam()) return;
-    const s = { video: $('#vid'), canvas: $('#cv'), hands: [] };
+    const s = { video: $('#vid'), canvas: $('#cv'), hands: [], mirrored: $('#mirror').checked };
     session = s;
     $('#cam').disabled = true;
     $('#stop').hidden = false;
@@ -191,6 +219,7 @@ export function createCamera(getExam, refresh) {
       clearTimeout(s.timeout);
       $('#live').hidden = false;
       $('#diagram').hidden = true;
+      $('#rotate').hidden = true;
       $('#meter').value = 0;
       s.last = performance.now();
       frame(s);
@@ -203,5 +232,5 @@ export function createCamera(getExam, refresh) {
         );
     }
   }
-  return { start, lock, stop };
+  return { start, lock, stop, mirror };
 }
