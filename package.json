@@ -1,0 +1,16 @@
+{
+  "name": "nerve-recovery-map",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1",
+    "esbuild": "0.28.2"
+  }
+}
