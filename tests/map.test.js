@@ -1,7 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { atlas, SCHEMATIC, CELLS, CELL_BY_ID, CORE, EXTRA } from '../src/atlas.js';
-import { locateHand, nearestCell, updateHold } from '../src/tracking.js';
+import { describe, match, track, dwell } from '../src/tracking.js';
+import { frame, region, localMap, distance } from '../src/registration.js';
 import { handSVG } from '../src/views/hand.js';
 
 test('the 23 palmar IDs are unique, with split ring pads and four autonomous cells', () => {
@@ -35,39 +36,64 @@ test('schematic geometry produces one selectable SVG circle per cell and scales 
   for (const { id } of CELLS) {
     assert.ok(Math.abs(scaled[id].x - (2 * original[id].x + 10)) < 1e-9);
     assert.ok(Math.abs(scaled[id].y - (2 * original[id].y - 30)) < 1e-9);
-    assert.equal(nearestCell(original, original[id]), id);
+    assert.equal(region(original, original[id]).id, id);
     assert.ok(svg.includes('data-cell="' + id + '"'));
   }
 });
 
-test('tracking uses the widest hand and that same hand’s index tip', () => {
-  const hand = SCHEMATIC.map(({ x, y }) => ({ x: x / 300, y: y / 350 }));
-  const smaller = hand.map(({ x, y }) => ({ x: x / 2, y: y / 2 }));
-  for (const pair of [
-    [smaller, hand],
-    [hand, smaller],
-  ]) {
-    const { map, tip } = locateHand(pair, 300, 350);
-    assert.ok(Math.abs(tip.x - SCHEMATIC[8].x) < 1e-9);
-    assert.ok(Math.abs(tip.y - SCHEMATIC[8].y) < 1e-9);
-    assert.deepEqual(map.index_mid, atlas(SCHEMATIC).index_mid);
-    assert.equal(nearestCell(map, { x: -100, y: -100 }), null);
+const hand = (points = SCHEMATIC, score = 0.97) =>
+  describe(points, { categoryName: 'Right', score });
+const locked = () => ({ origin: hand(), previous: hand() });
+test('lock follows the original even if a larger examiner appears first, and rejects ambiguity', () => {
+  const patient = hand(),
+    other = hand(SCHEMATIC.map(({ x, y }) => ({ x: x * 1.5, y: y * 1.5 })));
+  assert.equal(match(locked(), [other, patient]), patient);
+  assert.equal(match(locked(), [patient, other]), patient);
+  assert.equal(match(locked(), [patient, hand()]), null);
+  assert.equal(match(locked(), [other]), null);
+  assert.equal(match(locked(), [hand(SCHEMATIC, 0.5)]), null);
+  assert.equal(match(locked(), []), null);
+});
+test('two seconds of continuous examiner-tip stability propose just once', () => {
+  const state = locked(),
+    patient = hand();
+  const points = SCHEMATIC.slice();
+  points[8] = patient.map.thenar;
+  const hands = [{ description: null, points, score: 0.93 }, { description: patient }];
+  for (let t = 0; t < 2000; t += 200) assert.equal(track(state, hands, t).proposal, null);
+  assert.equal(track(state, hands, 2000).proposal.id, 'thenar');
+  assert.equal(track(state, hands, 2200).proposal, null);
+  assert.equal(track(state, [{ description: patient }], 2400).progress, 0);
+});
+test('off-map, time gaps, movement and changed sites restart dwell', () => {
+  const state = {},
+    a = { id: 'index_mid', position: { x: 0, y: 1 } };
+  dwell(state, a, 0);
+  assert.equal(dwell(state, null, 150), 0);
+  assert.equal(dwell(state, a, 200), 0);
+  assert.equal(dwell(state, a, 2000), 0);
+  assert.equal(dwell(state, { ...a, position: { x: 0.2, y: 1 } }, 2200), 0);
+  assert.equal(dwell(state, { ...a, id: 'index_prox' }, 2300), 0);
+});
+test('anatomical frame handles scale, translation, rotation, mirroring and rejects boundary points', () => {
+  const p = SCHEMATIC;
+  for (const reflect of [1, -1]) {
+    const transform = ({ x, y }) => ({ x: 900 - y * 2, y: 50 + reflect * x * 2 });
+    const target = p.map(transform);
+    const axes = frame(target);
+    assert.equal(axes.side, reflect === 1 ? 'L' : 'R');
+    const map = localMap(target);
+    for (const { id } of CELLS) {
+      const a = localMap(p)[id],
+        b = transform(a);
+      assert.ok(distance(axes.project(b), frame(p).project(a)) < 1e-9);
+      assert.equal(region(map, b)?.id, id);
+    }
   }
-});
-
-test('dwell fires once at two seconds, and changing cells restarts the timer', () => {
-  const hold = {};
-  assert.equal(updateHold(hold, 'hypo', 100), false);
-  assert.equal(updateHold(hold, 'hypo', 2099), false);
-  assert.equal(updateHold(hold, 'hypo', 2100), true);
-  assert.equal(updateHold(hold, 'hypo', 5000), false);
-  assert.equal(updateHold(hold, 'thenar', 5001), false);
-  assert.equal(updateHold(hold, 'thenar', 7001), true);
-});
-
-test('existing limitation: an off-map gap does not clear the current dwell', () => {
-  const hold = {};
-  updateHold(hold, 'thenar', 0);
-  assert.equal(updateHold(hold, null, 1500), false);
-  assert.equal(updateHold(hold, 'thenar', 2001), true);
+  const map = localMap(p);
+  const a = map.index_pad_r,
+    b = map.index_pad_u;
+  assert.equal(region(map, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), null);
+  assert.equal(region(map, { x: 0, y: 0 }), null);
+  assert.equal(frame(Array(21).fill({ x: 0, y: 0 })), null);
 });

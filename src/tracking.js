@@ -1,45 +1,83 @@
-import { CELLS, atlas } from './atlas.js';
-
-// Preserve the prototype's heuristic: map the largest hand and use landmark
-// 8 of that same hand as the pointer. This does not establish tool contact.
-export function locateHand(hands, width, height) {
-  let largest = hands[0],
-    span = -1;
-  for (const hand of hands) {
-    const size = Math.hypot(hand[5].x - hand[17].x, hand[5].y - hand[17].y);
-    if (size > span) {
-      span = size;
-      largest = hand;
-    }
-  }
-  const points = largest.map((p) => ({ x: p.x * width, y: p.y * height }));
-  return { map: atlas(points), tip: points[8] };
-}
-
-export function nearestCell(map, tip) {
-  let nearest = null,
-    distance = 1e9;
-  for (const { id } of CELLS) {
-    const point = map[id];
-    const d = Math.hypot(point.x - tip.x, point.y - tip.y);
-    if (d < distance) {
-      distance = d;
-      nearest = id;
-    }
-  }
-  return distance < map.fw * 0.8 ? nearest : null;
-}
+import { distance, frame, localMap, region } from './registration.js';
 
 export const DWELL_MS = 2000;
+export const MAX_GAP = 350;
+const palm = [0, 5, 9, 13, 17];
+export function describe(points, category) {
+  if (points?.length !== 21 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
+    return null;
+  const axes = frame(points);
+  if (!axes || axes.width < 40 || !Number.isFinite(category?.score) || category.score < 0.8)
+    return null;
+  const shape = points.map(axes.project);
+  if (![8, 12, 16, 20].every((i) => shape[i].y > shape[i - 2].y + 0.16)) return null;
+  const map = localMap(points);
+  if (!map) return null;
+  return { points, shape, axes, map, label: category.categoryName, score: category.score };
+}
 
-export function updateHold(state, cell, now) {
-  if (cell && cell !== state.hold) {
-    state.hold = cell;
-    state.t0 = now;
-    state.fired = null;
-  } else if (cell && state.fired !== cell && now - state.t0 >= DWELL_MS) {
-    state.fired = cell;
-    return true;
+// This transient signature only follows one presentation. Never reacquire after loss.
+function cost(anchor, hand) {
+  if (!hand || anchor.label !== hand.label || anchor.axes.side !== hand.axes.side) return Infinity;
+  const scale = Math.abs(hand.axes.width / anchor.axes.width - 1);
+  const shift =
+    Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width;
+  const pose = anchor.shape.reduce((s, p, i) => s + distance(p, hand.shape[i]), 0) / 21;
+  return scale > 0.2 || shift > 0.36 || pose > 0.18 ? Infinity : scale + shift + pose;
+}
+export function match(lock, candidates) {
+  const eligible = candidates.filter(
+    (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h) < 0.36,
+  );
+  if (eligible.length !== 1) return null;
+  const hand = eligible[0];
+  if (candidates.some((h) => h && h !== hand && cost(lock.origin, h) < 0.75)) return null;
+  lock.previous = hand;
+  return hand;
+}
+
+export function dwell(state, candidate, now) {
+  if (!candidate) {
+    state.anchor = null;
+    state.fired = false;
+    return 0;
   }
-  return false;
+  if (
+    !state.anchor ||
+    candidate.id !== state.anchor.id ||
+    now - state.last > MAX_GAP ||
+    distance(candidate.position, state.anchor.position) > 0.045
+  ) {
+    state.anchor = candidate;
+    state.start = now;
+    state.fired = false;
+  }
+  state.last = now;
+  return Math.min(1, (now - state.start) / DWELL_MS);
+}
+
+export function track(lock, hands, now, blocked) {
+  const patient = match(
+    lock,
+    hands.map((h) => h.description),
+  );
+  if (!patient) return null;
+  const other = hands.find((h) => h.description !== patient);
+  const tip = other?.points?.[8];
+  const hit = tip && other.score >= 0.8 && !blocked && region(patient.map, tip);
+  const candidate = hit
+    ? {
+        ...hit,
+        method: 'finger',
+        position: patient.axes.project(tip),
+        score: Math.min(patient.score, other.score),
+      }
+    : null;
+  const progress = dwell(lock, candidate, now);
+  let proposal = null;
+  if (progress === 1 && !lock.fired) {
+    proposal = candidate;
+    lock.fired = true;
+  }
+  return { patient, tip, progress, proposal, candidate };
 }
