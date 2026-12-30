@@ -1,308 +1,314 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { KEY } from '../src/schema.js';
+import { SCHEMATIC } from '../src/atlas.js';
 
 const url = 'https://nrm.test/';
-const key = 'nrm_site_v2';
-const records = (page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k)), key);
-const click = (page, name) => page.getByRole('button', { name, exact: true }).click();
-
+const saved = (page) => page.evaluate((key) => JSON.parse(localStorage.getItem(key)), KEY);
+const list = (page) => page.click('nav [data-go=list]');
+async function start(page, hand = 'R', mode = 'quick') {
+  await page.click('[data-go=setup]');
+  await page.fill('#date', '2026-12-15');
+  await page.selectOption('#hand', hand);
+  if (mode === 'swm') {
+    await page.selectOption('#mode', 'swm');
+    await page.fill('#mark', '4.31');
+    await page.fill('#grams', '2');
+  }
+  await page.click('#setup .primary');
+}
+async function add(page, id, response) {
+  await page.selectOption('#manual', id);
+  await page.click('#confirm');
+  await page.click('[data-response=' + response + ']');
+}
+async function upload(page, text) {
+  const chooser = page.waitForEvent('filechooser');
+  await page.click('#import');
+  await (
+    await chooser
+  ).setFiles({ name: 'synthetic.json', mimeType: 'application/json', buffer: Buffer.from(text) });
+}
 test.beforeEach(async ({ page }) => {
-  // Isolated contexts with no patient files, physical camera or remote assets.
-  await page.route('https://**', (route) => route.abort());
+  page.on('dialog', (dialog) => dialog.accept());
+  await page.route('https://**', (r) => r.abort());
+  await page.route(url, (r) => r.fulfill({ path: 'index.html', contentType: 'text/html' }));
   await page.addInitScript(() => {
     Object.defineProperty(navigator, 'mediaDevices', {
       value: {
         getUserMedia: async () => {
-          throw new Error('Permission denied');
+          throw Error('denied');
         },
       },
     });
   });
-  await page.route(url, (route) => route.fulfill({ path: 'index.html', contentType: 'text/html' }));
   await page.goto(url);
-  await click(page, 'Clinic');
 });
+test.afterEach(async ({ page }) =>
+  expect((await page.pageErrors()).map((e) => e.message)).toEqual([]),
+);
 
-test.afterEach(async ({ page }) => {
-  expect((await page.pageErrors()).map((error) => error.message)).toEqual([]);
-});
-
-async function create(page, code = 'TEST-001', nerve = 'median') {
-  await click(page, 'New patient');
-  await page.fill('#c', ' ' + code + ' ');
-  await page.fill('#fn', ' Sample ');
-  await page.fill('#ln', 'Fixture <A>');
-  await page.selectOption('#n', nerve);
-  await click(page, 'Save file');
-}
-
-async function start(page, date = '2025-02-01', hand = 'R') {
-  await page.fill('#rd', date);
-  await page.selectOption('#rh', hand);
-  await click(page, 'Start guided exam');
-}
-
-test('required fields, name and ID search, reload and two-step deletion', async ({ page }) => {
-  await click(page, 'New patient');
-  await click(page, 'Save file');
-  await expect(page.locator('.toast')).toHaveText('Enter the patient ID and family name.');
-  await click(page, 'Cancel');
-  await create(page);
-  await create(page, 'TEST-002', 'ulnar');
-  await page.reload();
-  await click(page, 'Clinic');
-  await page.fill('#q', 'missing');
-  await expect(page.locator('#rows')).toHaveText('No match.');
-  await page.fill('#q', ' fixture <a>');
-  await expect(page.locator('[data-open]')).toHaveCount(2);
-  await page.fill('#q', 'test-002');
-  await click(page, 'Open');
-  await expect(page.locator('h2')).toHaveText('Sample Fixture <A>');
-  await click(page, 'Delete file');
-  expect(await records(page)).toHaveLength(2);
-  await click(page, 'Press again to delete');
-  expect((await records(page)).map((p) => p.code)).toEqual(['TEST-001']);
-});
-
-test('manual exam after camera denial, empty finish, flags, revision and cancel', async ({
+test('synthetic file validation, collisions, search, persistence and confirmed delete', async ({
   page,
 }) => {
-  await create(page, 'TEST-003', 'ulnar');
-  await click(page, 'Open');
-  await start(page);
-  await click(page, 'Start camera');
-  await expect(page.locator('#cst')).toContainText('Camera unavailable');
-  await expect(page.locator('#dg [data-cell]')).toHaveCount(23);
-  await click(page, 'Finish review');
-  await expect(page.locator('.toast')).toHaveText('Record at least one cell first.');
-  await expect(page.locator('#side')).toContainText('Progress: 0 of 7');
-  await page.click('[data-cell="index_mid"]');
-  await page.locator('[data-fl="d"]').press('Enter');
-  await page.locator('[data-fl="u"]').press('Space');
-  await click(page, 'Not felt');
-  await expect(page.locator('#side h3')).toHaveText('Little pad, radial half');
-  await click(page, 'Felt normal');
-  await page.click('[data-sel="little_pad_r"]');
-  await click(page, 'Not felt');
-  await expect(page.locator('#side')).toContainText('Progress: 1 of 7');
-  await click(page, 'Finish review');
-  const [patient] = await records(page);
-  expect(patient.reviews[0].cells).toEqual({
-    index_mid: { l: 0, f: { d: true, u: true } },
-    little_pad_r: { l: 0, f: {} },
-  });
-  await start(page);
-  await click(page, 'Felt normal');
-  await click(page, 'Cancel');
-  expect(await records(page)).toEqual([patient]);
-});
-
-test('interleaved visits compare against the previous same hand and baseline', async ({ page }) => {
-  await create(page);
-  await click(page, 'Open');
-  for (const [date, hand, level] of [
-    ['2025-02-01', 'R', 1],
-    ['2025-01-01', 'R', 0],
-    ['2025-03-01', 'L', 2],
-  ]) {
-    await start(page, date, hand);
-    await page.click('[data-lv="' + level + '"]');
-    await click(page, 'Finish review');
-  }
-  await expect(page.locator('main')).not.toContainText('Cell by cell');
-  await page.selectOption('#rs', 'Cotton wisp');
-  await page.selectOption('#rf', 'Unaffected area (forearm)');
-  await start(page, '2025-04-01');
-  await expect(page.locator('#side')).toContainText('last time: Felt, reduced');
-  await click(page, 'Felt normal');
-  await click(page, 'Not felt');
-  await click(page, 'Finish review');
+  await list(page);
+  await page.click('[data-go=new]');
+  await page.fill('#code', 'DEMO-001');
+  await page.click('#newFile .primary');
+  await expect(page.locator('.toast')).toContainText('مستخدم');
+  await page.fill('#code', 'DEMO-003');
+  await page.click('#newFile .primary');
   await page.reload();
-  await click(page, 'Clinic');
-  await click(page, 'Open');
-  const report = page.locator('main');
-  await expect(report).toContainText('Cell by cell: 2025-02-01 to 2025-04-01');
-  await expect(report).toContainText('Since baseline (2025-01-01): not-felt share -50 pts.');
-  await expect(report).toContainText(
-    'Comparison warning: different instrument, different reference site.',
-  );
-  await expect(report.locator('.pill')).toHaveText(['Improved', 'Not comparable']);
-  await expect(report.locator('[data-cell="thumb_pad_r"]')).toHaveAttribute('stroke', '#3ddc97');
-  await expect(report).toContainText('2025-01-01 / 2025-02-01 / 2025-04-01');
-  expect((await records(page))[0].reviews.map((r) => r.date)).toEqual([
-    '2025-01-01',
-    '2025-02-01',
-    '2025-03-01',
-    '2025-04-01',
-  ]);
+  await list(page);
+  await page.fill('#q', 'demo-003');
+  await expect(page.locator('.file')).toHaveCount(1);
+  await page.click('[data-delete]');
+  expect((await saved(page)).patients).toHaveLength(2);
 });
-
-async function upload(page, text) {
-  await page.setInputFiles('#imp', {
-    name: 'fictional.json',
-    mimeType: 'application/json',
-    buffer: Buffer.from(text),
-  });
-}
-
-test('JSON export round trips visits, ignores existing internal IDs, rejects invalid syntax', async ({
+test('camera denial, empty finish, keyboard confirmation, flags, revision and cancellation', async ({
   page,
 }) => {
-  await create(page);
-  await click(page, 'Open');
   await start(page);
-  await click(page, 'Not felt');
-  await click(page, 'Finish review');
-  await click(page, 'Back');
-  const download = page.waitForEvent('download');
-  await click(page, 'Export backup');
-  const file = await download;
-  expect(file.suggestedFilename()).toBe('nerve-recovery-map-backup.json');
-  const original = await records(page);
-  const backup = await readFile(await file.path(), 'utf8');
-  expect(JSON.parse(backup)).toEqual(original);
-  await click(page, 'Open');
-  await click(page, 'Delete file');
-  await click(page, 'Press again to delete');
-  await upload(page, backup);
-  await expect(page.locator('[data-open]')).toHaveCount(1);
-  await upload(page, JSON.stringify([{ ...original[0], reviews: [] }, null, {}]));
-  await expect(page.locator('.toast').last()).toHaveText('Backup imported.');
+  await page.click('#cam');
+  await expect(page.locator('#cst')).toContainText('رُفض');
+  await page.click('#finish');
+  await expect(page.locator('.toast')).toContainText('واحد');
+  await expect(page.locator('[data-cell]')).toHaveCount(23);
+  await page.locator('[data-cell=thenar]').press('Enter');
+  await expect(page.locator('#points .tag')).toHaveText('0');
+  await page.click('#confirm');
+  await expect(page.locator('#points .tag')).toHaveText('1');
+  await page.locator('input[value=pain]').press('Space');
+  await page.click('[data-response=absent]');
+  await page.click('[data-edit=thenar]');
+  await page.click('[data-response=reduced]');
+  await page.click('#finish');
+  const before = await saved(page);
+  expect(before.patients[0].reviews.at(-1).cells.thenar).toMatchObject({
+    method: 'manual',
+    response: 'reduced',
+    flags: ['pain'],
+  });
+  await start(page);
+  await add(page, 'hypo', 'untested');
+  await page.click('#cancel');
+  expect(await saved(page)).toEqual(before);
+});
+test('same-hand history, selectable baseline and excluded sites', async ({ page }) => {
+  await expect(page.locator('.results .tag')).toContainText('6 من 8');
+  await start(page, 'L');
+  await add(page, 'thenar', 'reduced');
+  await page.click('#finish');
+  await expect(page.locator('#prior')).toHaveCount(0);
+  await start(page);
+  await add(page, 'thenar', 'reduced');
+  await page.click('#finish');
+  await expect(page.locator('#prior option')).toHaveCount(2);
+  await page.selectOption('#prior', { index: 1 });
+  await expect(page.locator('.results .tag')).toContainText('1 من 7');
+  await expect(page.locator('.results .different')).toHaveCount(1);
+});
+test('warn before local export, round trip backup, reject conflicts and invalid syntax', async ({
+  page,
+}) => {
+  const messages = [];
+  page.on('dialog', (d) => messages.push(d.message()));
+  await list(page);
+  const promise = page.waitForEvent('download');
+  await page.click('#exp');
+  const text = await readFile(await (await promise).path(), 'utf8');
+  const data = JSON.parse(text);
+  expect(data.schema).toBe(3);
+  expect(data.synthetic).toBe(true);
+  await page.locator('[data-delete]').first().click();
+  await upload(page, text);
+  await expect(page.locator('.file')).toHaveCount(2);
+  const before = await saved(page);
   await upload(page, '{');
-  await expect(page.locator('.toast').last()).toHaveText('That file is not a valid backup.');
-  expect(await records(page)).toEqual(original);
+  await expect(page.locator('.toast')).toContainText('غير صالحة');
+  data.patients[0].reviews = [];
+  await upload(page, JSON.stringify(data));
+  await expect(page.locator('.toast')).toContainText('تعارض');
+  expect(await saved(page)).toEqual(before);
+  expect(messages.filter((m) => m.includes('مشفّرة'))).toHaveLength(4);
 });
 
-// Supply only synthetic video dimensions. No camera, recorded frames or model download.
-async function mockVideo(page) {
-  await page.evaluate(() => {
+async function video(page, model = true) {
+  await page.evaluate((hand) => {
     window.stops = 0;
-    navigator.mediaDevices.getUserMedia = async () => ({
-      getTracks: () => [{ stop: () => window.stops++ }],
-    });
-    const video = document.querySelector('#vid');
-    Object.defineProperties(video, {
+    window.starts = 0;
+    window.closedModels = 0;
+    window.hands = [hand.map(({ x, y }) => ({ x: x / 300, y: y / 350 }))];
+    navigator.mediaDevices.getUserMedia = async () => {
+      window.starts++;
+      return { getTracks: () => [{ stop: () => window.stops++ }] };
+    };
+    const v = document.querySelector('video');
+    Object.defineProperties(v, {
       srcObject: { writable: true },
       videoWidth: { value: 300 },
       videoHeight: { value: 350 },
+      readyState: { value: 4 },
+      currentTime: { get: () => performance.now() / 1000 },
     });
-    video.play = async () => {};
-    CanvasRenderingContext2D.prototype.drawImage = () => {};
-  });
+    v.play = async () => {};
+  }, SCHEMATIC);
+  if (model)
+    await page.route('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0', (r) =>
+      r.fulfill({
+        contentType: 'text/javascript',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: `
+ export const FilesetResolver={forVisionTasks:async()=>({})};
+ export const HandLandmarker={createFromOptions:async()=>({
+ close:()=>window.closedModels++,
+ detectForVideo:()=>({landmarks:window.hands,handedness:window.hands.map(()=>[{categoryName:'Right',score:window.quality??.99}])})})};
+ `,
+      }),
+    );
+  await page.click('#cam');
 }
-
-test('model unavailable leaves the cell list usable and cancel releases the stream', async ({
+test('model failure releases stream, shows fallback and allows manual completion', async ({
   page,
 }) => {
-  await create(page);
-  await click(page, 'Open');
   await start(page);
-  await mockVideo(page);
-  await click(page, 'Start camera');
-  await expect(page.locator('#cst')).toContainText('Tracking could not load');
-  await page.click('[data-sel="palm_r"]');
-  await click(page, 'Not felt');
-  await expect(page.locator('#side')).toContainText('Progress: 1 of 11');
-  await click(page, 'Cancel');
+  await video(page, false);
+  await expect(page.locator('#cst')).toContainText('تعذّر');
   expect(await page.evaluate(() => window.stops)).toBe(1);
+  await expect(page.locator('#diagram')).toBeVisible();
+  await add(page, 'index_mid', 'similar');
+  await page.click('#finish');
 });
-
-test('simulated MediaPipe results select a cell after dwell and require a manual grade', async ({
+test('locked patient, stable examiner fingertip, explicit proposal confirmation and no duplicate', async ({
   page,
 }) => {
-  await create(page);
-  await click(page, 'Open');
-  await start(page);
-  await mockVideo(page);
-  await page.route('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0', (route) =>
-    route.fulfill({
-      contentType: 'text/javascript',
-      headers: { 'Access-Control-Allow-Origin': '*' },
-      body: `
-      export const FilesetResolver = { forVisionTasks: async () => ({}) };
-      export const HandLandmarker = { createFromOptions: async (_, options) => {
-        window.trackerOptions = options;
-        const hand = Array.from({length:21},()=>({x:0.5,y:0.8}));
-        hand[5]={x:0.3,y:0.6};
-        hand[17]={x:0.7,y:0.6};
-        hand[7]={x:0.32,y:0.35};
-        hand[8]={x:0.30,y:0.3};
-        return {detectForVideo:()=>({landmarks:[hand]})};
-      }};
-    `,
-    }),
-  );
-  await click(page, 'Start camera');
-  await expect(page.locator('#cst')).toContainText('Tracking ready');
-  await expect(page.locator('.toast')).toContainText('Point placed: Index pad, radial half');
-  expect(await page.evaluate(() => window.trackerOptions)).toMatchObject({
-    runningMode: 'VIDEO',
-    numHands: 2,
+  await start(page, 'L');
+  await video(page);
+  await page.click('#lock');
+  await expect(page.locator('#points .tag')).toHaveText('0');
+  await page.evaluate(() => {
+    const finger = Array.from({ length: 21 }, () => ({ x: 0.6, y: 0.8 }));
+    finger[8] = { x: 105.5 / 300, y: 142 / 350 };
+    window.hands.unshift(finger);
   });
-  await expect(page.locator('#side')).toContainText('Progress: 0 of 11');
-  await click(page, 'Felt normal');
-  await click(page, 'Finish review');
-  expect(await page.evaluate(() => window.stops)).toBe(1);
-  expect((await records(page))[0].reviews[0].cells).toEqual({ index_pad_r: { l: 2, f: {} } });
+  await page.waitForTimeout(900);
+  await expect(page.locator('#confirm')).toHaveCount(0);
+  await expect(page.locator('#confirm')).toBeVisible({ timeout: 6000 });
+  await expect(page.locator('#points .tag')).toHaveText('0');
+  await expect(page.locator('#correct')).toHaveValue('index_mid');
+  await page.click('#confirm');
+  await page.click('[data-response=similar]');
+  await expect(page.locator('#points .tag')).toHaveText('1');
+  await expect(page.locator('#cst')).toContainText('مسجّل');
+  await page.click('#finish');
+  expect(await page.evaluate(() => [window.stops, window.closedModels])).toEqual([1, 1]);
+  const cells = (await saved(page)).patients[0].reviews.at(-1).cells;
+  expect(Object.keys(cells)).toEqual(['index_mid']);
+  expect(cells.index_mid.method).toBe('finger');
 });
-
-test('blocked browser storage warns on save but keeps an in-memory file', async ({ page }) => {
-  await page.addInitScript(() => {
+test('blocked storage warns and keeps a temporary local session', async ({ page }) => {
+  await page.addInitScript(() =>
     Object.defineProperty(window, 'localStorage', {
       get() {
-        throw new Error('unavailable');
+        throw Error('blocked');
       },
-    });
-  });
+    }),
+  );
   await page.reload();
-  await click(page, 'Clinic');
-  await create(page);
-  await expect(page.locator('.toast')).toHaveText('Browser storage unavailable. Export a backup.');
-  await expect(page.locator('#rows')).toContainText('TEST-001');
-});
-
-test('existing startup filter excludes DEMO-prefixed IDs and handles broken storage', async ({
-  page,
-}) => {
-  await create(page, 'DEMO-001');
-  await create(page, 'TEST-004');
-  await page.reload();
-  await click(page, 'Clinic');
-  await expect(page.locator('[data-open]')).toHaveCount(1);
-  await expect(page.locator('#rows')).toContainText('TEST-004');
-  await page.evaluate((k) => localStorage.setItem(k, '{'), key);
-  await page.reload();
-  await click(page, 'Clinic');
-  await expect(page.locator('#rows')).toContainText('No patients yet.');
-});
-
-test('report dispatches print and Safety returns to the non-diagnostic notice', async ({
-  page,
-}) => {
-  await create(page);
-  await click(page, 'Open');
-  await page.evaluate(() => {
-    window.print = () => {
-      window.printRequested = true;
-    };
-  });
-  await click(page, 'Print report');
-  expect(await page.evaluate(() => window.printRequested)).toBe(true);
-  await click(page, 'Safety');
-  await expect(page.locator('#safety')).toContainText('does not measure stimulus force, diagnose');
-});
-
-test('existing limitation: Safety leaves the active stream running until normal navigation', async ({
-  page,
-}) => {
-  await create(page);
-  await click(page, 'Open');
+  await expect(page.locator('.warning')).toContainText('مؤقتة');
   await start(page);
-  await mockVideo(page);
-  await click(page, 'Start camera');
-  await expect(page.locator('#cst')).toContainText('Tracking could not load');
-  await click(page, 'Safety');
-  expect(await page.evaluate(() => window.stops)).toBe(0);
-  await click(page, 'Clinic');
+  await add(page, 'thenar', 'untested');
+  await page.click('#finish');
+  await expect(page.locator('.toast')).toContainText('الذاكرة');
+});
+test('invalid storage is never overwritten and legacy records stay isolated', async ({ page }) => {
+  await page.evaluate((key) => {
+    localStorage.setItem(key, '{');
+    localStorage.setItem('nrm_site_v2', '[{"code":"LEGACY"}]');
+  }, KEY);
+  await page.reload();
+  await list(page);
+  await expect(page.locator('main')).not.toContainText('LEGACY');
+  await page.locator('[data-delete]').first().click();
+  expect(await page.evaluate((key) => localStorage.getItem(key), KEY)).toBe('{');
+});
+test('print requests consent and Safety explains limitations', async ({ page }) => {
+  await page.evaluate(() => {
+    window.print = () => (window.requested = true);
+  });
+  await page.click('#print');
+  expect(await page.evaluate(() => window.requested)).toBe(true);
+  await page.click('[data-go=safety]');
+  await expect(page.locator('main')).toContainText('لا يشخّص');
+});
+test('Safety navigation stops an active camera and closes the model', async ({ page }) => {
+  await start(page, 'L');
+  await video(page);
+  await expect(page.locator('#lock')).toBeEnabled();
+  await page.click('[data-go=safety]');
+  expect(await page.evaluate(() => [window.stops, window.closedModels])).toEqual([1, 1]);
+});
+test('duplicate start is disabled and late permission cannot leak a stream', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    window.calls = window.stops = 0;
+    navigator.mediaDevices.getUserMedia = () =>
+      new Promise((resolve) => {
+        window.calls++;
+        window.grant = () => resolve({ getTracks: () => [{ stop: () => window.stops++ }] });
+      });
+  });
+  await page.click('#cam');
+  await expect(page.locator('#cam')).toBeDisabled();
+  await page.evaluate(() =>
+    document.querySelector('#cam').dispatchEvent(new MouseEvent('click', { bubbles: true })),
+  );
+  await page.click('#cancel');
+  await page.evaluate(() => window.grant());
+  expect(await page.evaluate(() => [window.calls, window.stops])).toEqual([1, 1]);
+});
+test('low confidence pauses, demands relock and pagehide stops video', async ({ page }) => {
+  await start(page, 'L');
+  await video(page);
+  await page.click('#lock');
+  await page.evaluate(() => (window.quality = 0.2));
+  await expect(page.locator('#lock')).toBeDisabled();
+  await page.evaluate(() => (window.quality = 0.98));
+  await expect(page.locator('#cst')).toContainText('اضغط');
+  await page.click('#lock');
+  await page.evaluate(() => window.dispatchEvent(new Event('pagehide')));
   expect(await page.evaluate(() => window.stops)).toBe(1);
+});
+test('SWM records nominal parameters separately and never compares with quick mode', async ({
+  page,
+}) => {
+  await start(page, 'R', 'swm');
+  await add(page, 'thenar', 'detected');
+  await page.click('#finish');
+  const v = (await saved(page)).patients[0].reviews.at(-1);
+  expect(v.protocol).toMatchObject({ mode: 'swm', mark: '4.31', grams: 2 });
+  expect(v.cells.thenar.response).toBe('detected');
+  await expect(page.locator('.results .warning')).toBeVisible();
+  await expect(page.locator('.results .tag')).toContainText('0 من');
+});
+test('unsafe nested data is rejected and never injected into the DOM', async ({ page }) => {
+  await list(page);
+  const data = await import('../src/demo.js');
+  const patients = data.demo();
+  patients[1].reviews[0].hand = '<img id="injected">';
+  await upload(page, JSON.stringify({ patients, schema: 3, synthetic: true }));
+  await expect(page.locator('.toast')).toContainText('غير صالحة');
+  await expect(page.locator('#injected')).toHaveCount(0);
+  expect(await saved(page)).toBeNull();
+});
+test('mobile RTL layout keeps the map and manual controls within the viewport', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
+  const width = () => page.evaluate(() => document.documentElement.scrollWidth);
+  expect(await width()).toBe(375);
+  await start(page);
+  await add(page, 'index_pad_r', 'absent');
+  expect(await width()).toBe(375);
 });
