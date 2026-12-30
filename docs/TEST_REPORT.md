@@ -13,6 +13,12 @@ Tested 30 December 2026 on Linux with Node 24.22.3 and Chromium 156.0.8078.79. T
 | Real model with synthetic blank video | Initialized in a separate smoke run | The same public JS, WebAssembly and model assets were fetched with a TLS-verifying client and supplied to Chromium through test routes. This does not verify a physical camera, a hand detection or the production CDN path. |
 | Workflow comparison | 18/18 synthetic visits verified | Six rounds per build with the same 11 sites, responses and one pain flag. [Results and negative probes](WORKFLOW_COMPARISON.md) |
 
+## Live release
+
+After the comparison, the fork published [1188d42](https://github.com/ibrahemheba2003-web/nerve-recovery-map/commit/1188d4232bcedc2968530079dd39d1a92c583557) from [1898337](https://github.com/ibrahemheba2003-web/nerve-recovery-map/commit/1898337cdb8848af5f19716fe0873d5f600364bc) on `gh-pages`. GitHub reported a successful build. The release tree contains only `index.html` and `.nojekyll`. A TLS-verifying request to the [live HTTPS demo](https://ibrahemheba2003-web.github.io/nerve-recovery-map/) returned HTTP 200. The HTML matched the tested build byte for byte and the guided hash recorded in [the measurement file](workflow-runs.json).
+
+Managed Chromium rejected the certificate on direct navigation with `ERR_CERT_AUTHORITY_INVALID`. A separate 390 × 844 Chromium smoke test used the live response supplied by the TLS-verifying client. It showed the 6-of-8 example comparison, 11 suggestions and an empty new record. Rotation, selection of the thenar site, a single response, save and reload all passed. Exactly one new observation persisted. End-user network and device checks remain outstanding.
+
 ## Regression policy
 
 The old suite intentionally expected behavior now prohibited, including continuing a stream on Safety navigation, preserving a broken dwell through a gap, accepting duplicate codes and reporting improvement. Guided selection is explicitly restored for suggestions only. The active suite checks that neither selecting a manual site nor confirming a camera proposal creates a result. The historical suite stays pinned, and the corresponding active tests assert the new contract. An intermediate overlap test initially used identical simulated palms for two roles. The final tests distinguish the dwell scenario from an ambiguous overlap that must pause.
