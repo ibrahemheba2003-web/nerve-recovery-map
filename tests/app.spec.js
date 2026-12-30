@@ -19,7 +19,7 @@ async function start(page, hand = 'R', mode = 'quick') {
 }
 async function add(page, id, response) {
   await page.selectOption('#manual', id);
-  await page.click('#confirm');
+  await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', id);
   await page.click('[data-response=' + response + ']');
 }
 async function upload(page, text) {
@@ -76,10 +76,11 @@ test('camera denial, empty finish, keyboard confirmation, flags, revision and ca
   await expect(page.locator('[data-cell]')).toHaveCount(23);
   await page.locator('[data-cell=thenar]').press('Enter');
   await expect(page.locator('#points .tag')).toHaveText('0');
-  await page.click('#confirm');
-  await expect(page.locator('#points .tag')).toHaveText('1');
+  await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', 'thenar');
+  await expect(page.locator('#points .point')).toHaveCount(0);
   await page.locator('input[value=pain]').press('Space');
   await page.click('[data-response=absent]');
+  await expect(page.locator('#points .tag')).toHaveText('1');
   await page.click('[data-edit=thenar]');
   await page.click('[data-response=reduced]');
   await page.click('#finish');
@@ -197,6 +198,7 @@ test('locked patient, stable examiner fingertip, explicit proposal confirmation 
   await expect(page.locator('#points .tag')).toHaveText('0');
   await expect(page.locator('#correct')).toHaveValue('index_mid');
   await page.click('#confirm');
+  await expect(page.locator('#points .tag')).toHaveText('0');
   await page.click('[data-response=similar]');
   await expect(page.locator('#points .tag')).toHaveText('1');
   await expect(page.locator('#cst')).toContainText('مسجّل');
@@ -367,4 +369,105 @@ test('cancelled export, camera and import prompts do not initiate actions', asyn
   await page.click('#exp');
   await page.click('#import');
   expect(await page.evaluate(() => window.events)).toEqual([]);
+});
+
+test('guided median path names each suggested region, rotates and skips without recording', async ({
+  page,
+}) => {
+  await start(page);
+  const ids = [
+    'thumb_pad_r',
+    'thumb_pad_u',
+    'index_pad_r',
+    'index_pad_u',
+    'middle_pad_r',
+    'middle_pad_u',
+    'ring_pad_r',
+    'index_mid',
+    'middle_mid',
+    'palm_r',
+    'thenar',
+  ];
+  await expect(page.locator('[data-number]')).toHaveCount(11);
+  for (const [i, id] of ids.entries()) {
+    const dot = page.locator('[data-cell=' + id + ']');
+    await expect(dot).toHaveAttribute('data-number', String(i + 1));
+    await dot.click();
+    await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', id);
+    await expect(page.locator('.territory')).toContainText('Median');
+    await expect(page.locator('.instruction')).toContainText('القطن');
+    await expect(page.locator('#points .point')).toHaveCount(0);
+  }
+  await page.click('#skip');
+  await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', ids[0]);
+  await page.click('[data-site=index_pad_u]');
+  await page.check('[value=pain]');
+  await page.click('#rotate');
+  await expect(page.locator('[value=pain]')).toBeChecked();
+  await expect(page.locator('#points .tag')).toHaveText('0');
+  await page.click('[data-response=reduced]');
+  await expect(page.locator('[value=pain]')).not.toBeChecked();
+  await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', 'middle_pad_r');
+  await page.click('[data-cell=ring_mid]');
+  await expect(page.locator('.territory')).toContainText('Mixed');
+  await page.click('[data-response=untested]');
+  await expect(page.locator('#progress')).toContainText('1 من 11');
+  await page.click('#finish');
+  const v = (await saved(page)).patients[0].reviews.at(-1);
+  expect(Object.keys(v.cells)).toEqual(['index_pad_u', 'ring_mid']);
+  expect(v.cells.index_pad_u.flags).toEqual(['pain']);
+  expect(v.cells.ring_mid.response).toBe('untested');
+});
+test('complete the entire left ulnar path without camera, handle deletion, restore and save', async ({
+  page,
+}) => {
+  await list(page);
+  await page.click('[data-open=pseed02]');
+  await start(page, 'L');
+  await expect(page.locator('[data-number]')).toHaveCount(7);
+  const ids = [
+    'little_pad_r',
+    'little_pad_u',
+    'ring_pad_u',
+    'little_mid',
+    'little_prox',
+    'palm_u',
+    'hypo',
+  ];
+  for (const id of ids) {
+    await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', id);
+    await expect(page.locator('.territory')).toContainText('Ulnar');
+    await page.click('[data-response=similar]');
+  }
+  await expect(page.locator('[data-response]')).toHaveCount(0);
+  await page.click('[data-remove=hypo]');
+  await expect(page.locator('#progress')).toContainText('6 من 7');
+  await page.click('[data-response=absent]');
+  await page.click('#saveDone');
+  const v = (await saved(page)).patients[1].reviews.at(-1);
+  expect(Object.keys(v.cells)).toEqual(ids);
+  expect(v.cells.hypo.response).toBe('absent');
+  expect(v.hand).toBe('L');
+});
+test('mobile map rotates through all quadrants without changing the selected anatomy or recorded side', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await start(page, 'L', 'swm');
+  for (const angle of [90, 180, 270, 0]) {
+    await page.click('#rotate');
+    await expect(page.locator('#diagram .orientation')).toHaveText(angle + '°');
+    await page.click('[data-cell=ring_pad_u]');
+    await expect(page.locator('[data-focus]')).toHaveAttribute('data-focus', 'ring_pad_u');
+    await expect(page.locator('.instruction')).toContainText('4.31');
+    await expect(page.locator('#points .tag')).toHaveText('0');
+    await expect(page.locator('[data-response=detected]')).toBeInViewport();
+    await page.click('#backMap');
+    await expect(page.locator('#rotate')).toBeInViewport();
+  }
+  await page.click('[data-response=detected]');
+  await page.click('#finish');
+  const v = (await saved(page)).patients[0].reviews.at(-1);
+  expect(v.hand).toBe('L');
+  expect(Object.keys(v.cells)).toEqual(['ring_pad_u']);
 });

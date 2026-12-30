@@ -580,6 +580,261 @@ footer.shell {
     padding: 11px;
   }
 }
+#backMap {
+  display: none;
+}
+.examhead {
+  margin: 15px 0;
+}
+.guided {
+  grid-template-columns: minmax(0, 0.93fr) minmax(0, 1.07fr);
+}
+.guided .card {
+  padding: 18px 22px;
+}
+.guided button {
+  touch-action: manipulation;
+}
+.guided .gridmap {
+  margin: 9px 0;
+}
+.guided .hand {
+  height: clamp(345px, 48vh, 560px);
+}
+.steps {
+  display: grid;
+  grid-template-columns: repeat(11, minmax(0, 1fr));
+  gap: 6px;
+  margin: 10px 0 18px;
+}
+.steps button {
+  position: relative;
+  min-height: 38px;
+  padding: 2px;
+  font: bold 15px Arial;
+  color: var(--teal);
+  border-color: #b0d1cd;
+}
+.steps button.done {
+  background: var(--pale);
+  box-shadow: inset 0 -3px #268476;
+}
+.steps button[aria-current],
+.map-key span:nth-child(2) i {
+  background: #174dae;
+  color: white;
+  border-color: #174dae;
+}
+.map-key,
+.map-key span,
+.mirror {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-key {
+  gap: 19px;
+  justify-content: center;
+  font-size: 13px;
+}
+.map-key i {
+  font: bold 12px/19px Arial;
+  text-align: center;
+  border-radius: 50%;
+  height: 21px;
+  width: 21px;
+  color: var(--teal);
+  border: 1.5px solid var(--teal);
+}
+.map-key span:last-child i {
+  border-color: #92afb6;
+}
+.all-sites {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 12px 0 16px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.all-sites select {
+  flex: 1;
+  margin: 0;
+}
+#cam {
+  background: white;
+  color: var(--teal);
+  border: 1px solid #b0d1cd;
+}
+#cam:hover {
+  background: var(--pale);
+}
+#entry:focus {
+  outline: none;
+}
+.site-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.site-title h2 {
+  font-size: 21px;
+}
+.site-title small {
+  text-align: right;
+  line-height: 1.3;
+}
+.territory {
+  padding-right: 14px;
+  border-right: 2px solid #a4d9d3;
+  font-size: 14px;
+}
+.territory strong {
+  color: var(--teal);
+}
+.instruction {
+  font-size: 14px;
+  background: #eef5f9;
+  padding: 10px 14px;
+  border-radius: 10px;
+  margin: 13px 0;
+  min-height: 70px;
+}
+.guided fieldset {
+  padding: 0 10px 8px;
+  margin: 10px 0;
+  font-size: 13px;
+}
+.guided .checks {
+  margin: 0;
+  gap: 4px 10px;
+}
+.guided .checks label {
+  cursor: pointer;
+  min-height: 31px;
+}
+.guided .checks input,
+.mirror input {
+  margin: 0;
+  flex: none;
+}
+.choices {
+  gap: 9px;
+  margin: 8px 0;
+}
+.choices button {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  text-align: right;
+  padding: 9px 16px;
+  min-height: 57px;
+  line-height: 1.35;
+}
+.choices b {
+  font: bold 20px/31px Arial;
+  background: var(--pale);
+  color: var(--teal);
+  width: 31px;
+  text-align: center;
+  border-radius: 50%;
+}
+.choices small {
+  font-weight: 400;
+  font-size: 12px;
+}
+.choices [aria-pressed='true'] {
+  background: var(--pale);
+  border-color: var(--teal);
+}
+#cst {
+  flex: 1;
+}
+#cst[data-warning] {
+  color: #963d17;
+  font-weight: bold;
+}
+#live {
+  margin-top: 12px;
+}
+#live p {
+  font-size: 13px;
+}
+#live .feed {
+  background: var(--navy);
+  border-radius: 10px;
+  overflow: hidden;
+}
+@media (max-width: 950px) {
+  #backMap {
+    display: block;
+    padding: 4px;
+    min-height: 36px;
+  }
+  .guided {
+    grid-template-columns: 1fr;
+  }
+  .guided .hand {
+    height: clamp(285px, 40vh, 390px);
+  }
+}
+@media (max-width: 580px) {
+  .examhead h1 {
+    font-size: 21px;
+  }
+  .guided .card {
+    padding: 13px;
+  }
+  .guided .steps {
+    gap: 4px;
+    grid-template-columns: repeat(auto-fit, minmax(34px, 1fr));
+    margin: 6px 0 12px;
+  }
+  .guided .steps button {
+    font-size: 14px;
+  }
+  .site-title h2 {
+    font-size: 16px;
+  }
+  .territory {
+    padding-right: 6px;
+    font-size: 12px;
+  }
+  .site-title small {
+    font-size: 11px;
+  }
+  .guided .checks {
+    gap: 4px;
+  }
+  .guided .checks label {
+    font-size: 11.5px;
+  }
+  .choices button {
+    gap: 6px;
+    padding: 6px;
+  }
+  .map-key {
+    font-size: 12px;
+    gap: 12px;
+  }
+  .all-sites {
+    display: block;
+  }
+  .all-sites select {
+    margin-top: 4px;
+  }
+  .guided .point strong {
+    min-width: 100%;
+  }
+  .guided .point .value {
+    white-space: normal;
+  }
+  #entry {
+    scroll-margin-top: 6px;
+  }
+}
+
 @media print {
   header,
   button,

@@ -2,11 +2,11 @@ import { $, toast, today, fileWarning } from './ui.js';
 import { loadPatients, savePatients, mergeBackup, uid } from './records.js';
 import { documentFor, validCode, MAX_BYTES } from './schema.js';
 import { demo } from './demo.js';
-import { createExam, manual, confirmSite, recordResponse, finishReview } from './exam.js';
+import { createExam, selectSite, respond, nextOpen, confirmSite, finishReview } from './exam.js';
 import { createCamera } from './camera.js';
 import { listView, newView, setupView, rowsHTML } from './views/clinic.js';
 import { patientView } from './views/report.js';
-import { examView, renderSide } from './views/exam.js';
+import { examView, renderSide, renderDiagram, renderCorrection } from './views/exam.js';
 import { safetyView } from './views/home.js';
 
 let patients,
@@ -105,12 +105,17 @@ function backup() {
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
+function focusEntry() {
+  const entry = $('#entry');
+  entry.focus({ preventScroll: true });
+  if (matchMedia('(max-width: 950px)').matches || entry.getBoundingClientRect().top < 0)
+    entry.scrollIntoView({ block: 'start' });
+}
 function choose(id) {
-  if (!id || exam.active) return;
-  if (exam.cells[id]) return toast('الموضع مسجل. استخدم تعديل لتغيير الاستجابة.');
-  exam.proposal = manual(id);
+  if (!id) return;
+  if (!selectSite(exam, id)) return toast('أكمل الموضع الحالي أو ألغِه أولًا.');
   refresh();
-  $('#correct').focus();
+  focusEntry();
 }
 function finish() {
   const visit = finishReview(current, exam);
@@ -188,6 +193,10 @@ document.addEventListener('click', (event) => {
       return;
     case 'cancel':
       return go('report');
+    case 'backMap':
+      $('#atlas').scrollIntoView();
+      return ($('#diagram').hidden ? $('#stop') : $('#rotate')).focus({ preventScroll: true });
+    case 'saveDone':
     case 'finish':
       return finish();
     case 'cam':
@@ -205,7 +214,18 @@ document.addEventListener('click', (event) => {
       return camera.stop();
   }
   if (!exam) return;
-  if (d.cell) return choose(d.cell);
+  if (d.cell || d.site || d.edit) return choose(d.cell || d.site || d.edit);
+  if (t.id === 'rotate') {
+    exam.rotation = (exam.rotation + 90) % 360;
+    return renderDiagram(exam);
+  }
+  if (t.id === 'skip') {
+    const next = nextOpen(exam, exam.focusId);
+    if (next === exam.focusId) return toast('هذا آخر موضع متبقٍ. يمكنك حفظ الزيارة دونه.');
+    exam.focusId = next;
+    refresh();
+    return focusEntry();
+  }
   if (t.id === 'dismiss') {
     exam.active = null;
     exam.proposal = null;
@@ -213,14 +233,15 @@ document.addEventListener('click', (event) => {
     if (!confirmSite(exam, $('#correct').value)) return;
   } else if (d.response) {
     const flags = Array.from(document.querySelectorAll('#entry input:checked'), (el) => el.value);
-    if (!recordResponse(exam, d.response, flags)) return;
-  } else if (d.edit || d.remove) {
+    if (!respond(exam, d.response, flags)) return;
+  } else if (d.remove) {
     if (exam.active || exam.proposal) return toast('أكمل الموضع الحالي أولاً.');
-    if (d.edit) exam.active = { id: d.edit, ...exam.cells[d.edit] };
-    if (d.remove) delete exam.cells[d.remove];
+    delete exam.cells[d.remove];
+    exam.focusId = d.remove;
   } else return;
   refresh();
-  if (t.id === 'confirm' || d.edit) $('#entry input')?.focus();
+  if (t.id === 'confirm') $('#entry input')?.focus();
+  else focusEntry();
 });
 document.addEventListener('input', (event) => {
   if (event.target.id === 'q') {
@@ -234,6 +255,7 @@ document.addEventListener('change', async (event) => {
     $('#swm').hidden = $('#swm').disabled = t.value !== 'swm';
     $('#quick').hidden = t.value === 'swm';
   }
+  if (t.id === 'correct') renderCorrection(exam, t.value);
   if (t.id === 'manual') choose(t.value);
   if (t.id === 'current') {
     visitId = t.value;
