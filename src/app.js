@@ -1,207 +1,268 @@
-import { $, toast, today } from './ui.js';
+import { $, toast, today, fileWarning } from './ui.js';
 import { loadPatients, savePatients, mergeBackup, uid } from './records.js';
-import { createExam, recordLevel, finishReview } from './exam.js';
+import { documentFor, validCode, MAX_BYTES } from './schema.js';
+import { demo } from './demo.js';
+import { createExam, manual, confirmSite, recordResponse, finishReview } from './exam.js';
 import { createCamera } from './camera.js';
-import { homeView } from './views/home.js';
-import { listView, newView, rowsHTML } from './views/clinic.js';
+import { listView, newView, setupView, rowsHTML } from './views/clinic.js';
 import { patientView } from './views/report.js';
 import { examView, renderSide } from './views/exam.js';
+import { safetyView } from './views/home.js';
 
-let patients = loadPatients();
-let view = 'home',
-  patientId = null,
-  exam = null,
+let patients,
+  lockedStorage = false;
+try {
+  patients = loadPatients(demo);
+} catch {
+  patients = demo();
+  lockedStorage = true;
+}
+let current = patients[0],
+  view = current ? 'report' : 'list',
+  visitId,
+  compareId,
+  exam,
   query = '';
-const selectedPatient = () => patients.find((p) => p.id == patientId);
-const save = () => savePatients(patients, toast);
-const camera = createCamera(
-  () => exam,
-  () => renderSide(exam),
-);
-
-const views = {
-  home: homeView,
-  list: () => listView(patients, query),
-  new: newView,
-  pat: () => (selectedPatient() ? patientView(selectedPatient()) : views.list()),
-  exam: () => examView(exam, selectedPatient()),
+const refresh = () => {
+  if (exam) renderSide(exam);
 };
-
-function navigate(destination, id = patientId) {
+const camera = createCamera(() => exam, refresh);
+function persist() {
+  try {
+    if (lockedStorage) throw Error();
+    savePatients(patients);
+  } catch {
+    toast('تعذّر الحفظ المحلي. التغييرات في الذاكرة فقط. صدّر نسخة تجريبية.');
+  }
+}
+function render() {
+  const pages = {
+    report: () => patientView(current, visitId, compareId),
+    list: () => listView(patients, query),
+    new: () => newView(patients),
+    setup: () => setupView(current),
+    exam: () => examView(exam, current),
+    safety: safetyView,
+  };
+  $('#app').innerHTML =
+    (lockedStorage
+      ? '<p class="warning">التخزين محظور أو غير صالح. جلسة مؤقتة دون الكتابة فوق البيانات.</p>'
+      : '') + pages[view]();
+  document
+    .querySelectorAll('nav button')
+    .forEach((b) => b.classList.toggle('selected', b.dataset.go === view));
+  if (view === 'exam') refresh();
+}
+function go(name) {
   camera.stop();
-  view = destination;
-  patientId = id;
+  if (
+    exam &&
+    name !== 'exam' &&
+    (exam.active || Object.keys(exam.cells).length) &&
+    !confirm('ترك الزيارة دون حفظ؟')
+  )
+    return;
+  if (name !== 'exam') exam = null;
+  view = name === 'report' && !current ? 'list' : name;
   render();
+  $('#app').focus();
   scrollTo(0, 0);
 }
-
-function render() {
-  document.querySelectorAll('nav [data-go]').forEach((button) => {
-    const active = view === 'home' ? 'home' : 'list';
-    button.classList.toggle('on', button.dataset.go === active);
-  });
-  $('#app').innerHTML = views[view]();
-  if (view === 'exam') renderSide(exam);
+function openPatient(p, id) {
+  current = p;
+  visitId = id;
+  compareId = null;
+  go('report');
 }
-
-function savePatient() {
-  const code = $('#c').value.trim(),
-    family = $('#ln').value.trim();
-  if (!code || !family) {
-    toast('Enter the patient ID and family name.');
-    return;
+function merge(text) {
+  try {
+    const next = mergeBackup(patients, text);
+    if (next.length === patients.length) return toast('هذه الملفات موجودة بالفعل.');
+    patients = next;
+    current = patients.find((p) => p.id === current?.id) || patients[0];
+    query = '';
+    persist();
+    render();
+    toast('أضيفت الملفات التجريبية.');
+  } catch (e) {
+    toast(
+      e.message === 'version'
+        ? 'إصدار غير مدعوم. لم تتغير الملفات.'
+        : e.message === 'collision'
+          ? 'تعارض في الرمز أو الملف. لم يتم الاستيراد.'
+          : 'نسخة غير صالحة. لم يتم الاستيراد.',
+    );
   }
-  const name = [$('#fn').value, $('#mn').value, family]
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .join(' ');
-  patients.push({
-    id: uid(),
-    code,
-    name,
-    hosp: $('#hosp').value.trim(),
-    doc: $('#doc').value.trim(),
-    by: $('#by').value,
-    nerve: $('#n').value,
-    level: $('#lv').value,
-    injury: $('#in').value,
-    repair: $('#rp').value,
-    complaint: $('#cd').value,
-    surgery: $('#sd').value,
-    next: $('#nx').value,
-    reviews: [],
-  });
-  save();
-  navigate('list');
 }
-
-function deletePatient(button) {
-  if (!button.dataset.c) {
-    button.dataset.c = 1;
-    button.textContent = 'Press again to delete';
-    return;
-  }
-  patients = patients.filter((patient) => patient.id != patientId);
-  save();
-  navigate('list');
-}
-
-function startExam() {
-  exam = createExam(selectedPatient(), {
-    date: $('#rd').value || today(),
-    hand: $('#rh').value,
-    stim: $('#rs').value,
-    ref: $('#rf').value,
-  });
-  view = 'exam';
-  render();
-}
-
-function finish() {
-  camera.stop();
-  if (!finishReview(selectedPatient(), exam)) {
-    toast('Record at least one cell first.');
-    return;
-  }
-  save();
-  exam = null;
-  navigate('pat');
-}
-
-function exportBackup() {
-  const link = document.createElement('a');
-  link.href = URL.createObjectURL(
-    new Blob([JSON.stringify(patients)], { type: 'application/json' }),
+function backup() {
+  if (!confirm(fileWarning)) return;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(documentFor(patients))], { type: 'application/json' }),
   );
-  link.download = 'nerve-recovery-map-backup.json';
-  link.click();
+  a.download = 'nerve-map-demo-v3.json';
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+function choose(id) {
+  if (!id || exam.active) return;
+  if (exam.cells[id]) return toast('الموضع مسجل. استخدم تعديل لتغيير الاستجابة.');
+  exam.proposal = manual(id);
+  refresh();
+  $('#correct').focus();
+}
+function finish() {
+  const visit = finishReview(current, exam);
+  if (!visit) return toast('أكمل الاستجابة أو ألغِ الاقتراح، وسجّل موضعًا واحدًا على الأقل.');
+  camera.stop();
+  exam = null;
+  persist();
+  openPatient(current, visit.id);
 }
 
-function importBackup(file) {
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      mergeBackup(patients, reader.result);
-      save();
-      render();
-      toast('Backup imported.');
-    } catch {
-      toast('That file is not a valid backup.');
-    }
-  };
-  reader.readAsText(file);
-}
-
+document.addEventListener('submit', (event) => {
+  event.preventDefault();
+  const val = (id) => document.getElementById(id).value;
+  if (event.target.id === 'newFile') {
+    const code = val('code');
+    if (!validCode(code) || patients.some((p) => p.code === code))
+      return toast('رمز غير صالح أو مستخدم.');
+    if (patients.length >= 150) return toast('بلغت حد ملفات العرض.');
+    const patient = {
+      id: uid(),
+      code,
+      nerve: val('nerve'),
+      level: val('level'),
+      repair: val('repair'),
+      next: val('next'),
+      reviews: [],
+    };
+    patients.push(patient);
+    query = '';
+    persist();
+    openPatient(patient);
+  }
+  if (event.target.id === 'setup') {
+    if (current.reviews.length >= 150) return toast('بلغت حد زيارات العرض.');
+    const mode = val('mode'),
+      swm = mode === 'swm';
+    exam = createExam(current, {
+      date: val('date') || today(),
+      hand: val('hand'),
+      protocol: {
+        mode,
+        stimulus: swm ? 'monofilament' : val('stimulus'),
+        mark: swm ? val('mark') : null,
+        grams: swm ? Number(val('grams')) : null,
+        version: 'palmar-1',
+        ref: val('ref'),
+      },
+    });
+    go('exam');
+  }
+});
 document.addEventListener('click', (event) => {
-  const target = event.target;
-  const go = target.closest('[data-go]');
-  if (go) {
-    if (go.dataset.go !== 'safety') return navigate(go.dataset.go);
-    if (view !== 'home') {
-      view = 'home';
-      render();
-    }
-    $('#safety').scrollIntoView();
+  const t = event.target.closest('button,[data-cell]');
+  if (!t) return;
+  const d = t.dataset;
+  if (d.go) return go(d.go);
+  if (d.open) return openPatient(patients.find((p) => p.id === d.open));
+  if (d.delete && confirm('حذف الملف وجميع زياراته من هذا المتصفح؟')) {
+    patients = patients.filter((p) => p.id !== d.delete);
+    if (current?.id === d.delete) current = patients[0];
+    persist();
+    render();
     return;
   }
-  const open = target.closest('[data-open]');
-  if (open) return navigate('pat', open.dataset.open);
-
-  switch (target.id) {
-    case 'savep':
-      return savePatient();
-    case 'startx':
-      return startExam();
-    case 'delp':
-      return deletePatient(target);
-    case 'prt':
-      return print();
+  switch (t.id) {
+    case 'print':
+      if (confirm(fileWarning)) window.print();
+      return;
+    case 'seed':
+      return merge(JSON.stringify(documentFor(demo())));
     case 'exp':
-      return exportBackup();
-    case 'cam':
-      return camera.start();
-    case 'xcancel':
-      camera.stop();
-      exam = null;
-      return navigate('pat');
-    case 'xfin':
+      return backup();
+    case 'import':
+      if (confirm(fileWarning)) $('#imp').click();
+      return;
+    case 'cancel':
+      return go('report');
+    case 'finish':
       return finish();
+    case 'cam':
+      if (exam.proposal || exam.active) return toast('أكمل الموضع الحالي أولاً.');
+      if (
+        confirm(
+          'للمحاكاة فقط. يُحمّل النموذج من jsDelivr وGoogle. يعمل الفيديو محليًا دون حفظ. لا تستخدم يد مريض حقيقي. متابعة؟',
+        )
+      )
+        camera.start();
+      return;
+    case 'lock':
+      return camera.lock();
+    case 'stop':
+      return camera.stop();
   }
-
-  const level = target.closest('[data-lv]');
-  const flag = target.closest('[data-fl]');
-  const planned = target.closest('[data-sel]');
-  const cell = target.closest('[data-cell]');
-  if (level) {
-    if (!exam?.cur) return;
-    recordLevel(exam, +level.dataset.lv);
-  } else if (flag) {
-    const key = flag.dataset.fl;
-    exam.fl[key] = !exam.fl[key];
-  } else if (planned) {
-    exam.cur = planned.dataset.sel;
-  } else if (cell && view === 'exam') {
-    exam.cur = cell.dataset.cell;
+  if (!exam) return;
+  if (d.cell) return choose(d.cell);
+  if (t.id === 'dismiss') {
+    exam.active = null;
+    exam.proposal = null;
+  } else if (t.id === 'confirm') {
+    if (!confirmSite(exam, $('#correct').value)) return;
+  } else if (d.response) {
+    const flags = Array.from(document.querySelectorAll('#entry input:checked'), (el) => el.value);
+    if (!recordResponse(exam, d.response, flags)) return;
+  } else if (d.edit || d.remove) {
+    if (exam.active || exam.proposal) return toast('أكمل الموضع الحالي أولاً.');
+    if (d.edit) exam.active = { id: d.edit, ...exam.cells[d.edit] };
+    if (d.remove) delete exam.cells[d.remove];
   } else return;
-  renderSide(exam);
+  refresh();
+  if (t.id === 'confirm' || d.edit) $('#entry input')?.focus();
 });
-
 document.addEventListener('input', (event) => {
-  if (event.target.id !== 'q') return;
-  query = event.target.value;
-  const rows = $('#rows');
-  if (rows) rows.innerHTML = rowsHTML(patients, query);
-});
-
-document.addEventListener('change', (event) => {
-  if (event.target.id === 'imp' && event.target.files[0]) importBackup(event.target.files[0]);
-});
-
-document.addEventListener('keydown', (event) => {
-  if ((event.key === 'Enter' || event.key === ' ') && event.target.dataset?.fl) {
-    event.preventDefault();
-    event.target.click();
+  if (event.target.id === 'q') {
+    query = event.target.value;
+    $('#rows').innerHTML = rowsHTML(patients, query);
   }
 });
-
+document.addEventListener('change', async (event) => {
+  const t = event.target;
+  if (t.id === 'mode') {
+    $('#swm').hidden = $('#swm').disabled = t.value !== 'swm';
+    $('#quick').hidden = t.value === 'swm';
+  }
+  if (t.id === 'manual') choose(t.value);
+  if (t.id === 'current') {
+    visitId = t.value;
+    compareId = null;
+    render();
+  }
+  if (t.id === 'prior') {
+    compareId = t.value;
+    render();
+  }
+  if (t.id === 'imp' && t.files[0]) {
+    const file = t.files[0];
+    t.value = '';
+    if (file.size > MAX_BYTES) return toast('الملف كبير جدًا.');
+    try {
+      const text = await file.text();
+      if (t.isConnected) merge(text);
+    } catch {
+      toast('تعذّرت قراءة النسخة.');
+    }
+  }
+});
+document.addEventListener('keydown', (event) => {
+  if (exam && event.target.dataset?.cell && ['Enter', ' '].includes(event.key)) {
+    event.preventDefault();
+    choose(event.target.dataset.cell);
+  }
+});
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) camera.stop();
+});
+window.addEventListener('pagehide', () => camera.stop());
 render();

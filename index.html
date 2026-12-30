@@ -1,469 +1,657 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nerve Recovery Map | Hand sensation documentation</title>
-<meta name="description" content="Prototype documentation aid for hand sensation after nerve repair. Not a medical device.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>خريطة الإحساس | Nerve Recovery Map</title>
 <style>
-:root {
-  --bg: #050a16;
-  --panel: rgba(12, 26, 46, 0.82);
-  --line: #1f3a5c;
-  --ink: #e9f3fb;
-  --mut: #93aac4;
-  --cy: #4fe3f0;
-  --am: #ffb347;
-  --gr: #3ddc97;
-  --rd: #ff6b6b;
-  color-scheme: dark;
-}
 * {
   box-sizing: border-box;
 }
+:root {
+  --ink: #153444;
+  --mut: #526b7c;
+  --teal: #007567;
+  --line: #dae5e9;
+  --navy: #0d2c3c;
+  --pale: #e4f5f1;
+}
 body {
   margin: 0;
-  font:
-    15px/1.6 'IBM Plex Sans',
-    system-ui,
-    sans-serif;
   color: var(--ink);
-  background:
-    radial-gradient(900px 500px at 85% 0%, rgba(255, 179, 71, 0.1), transparent 60%),
-    radial-gradient(1000px 600px at 10% 10%, rgba(79, 227, 240, 0.14), transparent 60%),
-    linear-gradient(180deg, #0a1a33 0%, #050a16 55%, #050a16 100%);
-  min-height: 100vh;
+  background: #f2f6f8;
+  font:
+    15px/1.8 'Noto Sans Arabic',
+    Tahoma,
+    Arial,
+    sans-serif;
+}
+[hidden] {
+  display: none !important;
+}
+.shell {
+  width: min(1240px, 94%);
+  margin: auto;
 }
 h1,
 h2,
-h3 {
-  font-family: 'IBM Plex Serif', Georgia, serif;
-  font-weight: 600;
-  margin: 0 0 0.45em;
-  line-height: 1.2;
+h3,
+p {
+  margin: 0;
 }
 h1 {
-  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.55;
+  letter-spacing: -0.5px;
 }
 h2 {
-  font-size: 1.4rem;
+  font-size: 19px;
 }
 h3 {
-  font-size: 1.05rem;
+  font-size: 16px;
+  margin: 14px 0;
+}
+p {
+  margin: 10px 0;
+}
+small,
+.muted,
+footer {
+  font-size: 13px;
+  color: var(--mut);
+  display: block;
+}
+bdi,
+[dir='ltr'],
+.eyebrow,
+.orientation {
+  font-family: Arial, sans-serif;
+  direction: ltr;
+  unicode-bidi: isolate;
 }
 button,
 input,
 select {
   font: inherit;
+  color: inherit;
+  border-radius: 10px;
+  border: 1px solid #cddde2;
+  background: white;
+  min-height: 44px;
+  padding: 6px 15px;
 }
 button {
   cursor: pointer;
-  border: 1px solid var(--cy);
-  background: transparent;
-  color: var(--ink);
-  border-radius: 8px;
-  padding: 8px 14px;
-  font-weight: 500;
+  font-weight: 600;
+  transition: background 0.14s ease;
 }
-button.p {
-  background: linear-gradient(90deg, var(--cy), #7ad8ff);
-  color: #06202a;
-  border-color: var(--cy);
-  box-shadow: 0 0 16px rgba(79, 227, 240, 0.35);
+button:hover,
+[data-cell][role='button']:hover circle {
+  background: #edf6f6;
+  stroke: var(--teal);
 }
-button.d {
-  border-color: var(--rd);
-  color: var(--rd);
-}
-button:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid var(--am);
+:focus-visible {
+  outline: 3px solid #e28434;
   outline-offset: 2px;
 }
-input,
-select {
-  width: 100%;
-  padding: 8px 10px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: #071222;
-  color: var(--ink);
+main:focus {
+  outline: none;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.primary,
+#cam {
+  background: var(--teal);
+  color: white;
+  border-color: transparent;
+}
+.primary:hover,
+#cam:hover {
+  background: #08594f;
+}
+.link,
+.danger {
+  background: none;
+  border: 0;
+  color: var(--teal);
+}
+.danger,
+.alert {
+  color: #9b4023;
 }
 label {
+  font-size: 13px;
+  font-weight: 600;
   display: block;
-  font-size: 0.8rem;
-  color: var(--mut);
-  margin-bottom: 3px;
 }
-.wrap {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 0 18px;
+select,
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 7px 10px;
+  margin-top: 4px;
+  font-weight: 400;
+  font-size: 15px;
 }
-nav {
-  border-bottom: 1px solid var(--line);
-  background: rgba(6, 13, 26, 0.85);
-  backdrop-filter: blur(6px);
-  position: sticky;
-  top: 0;
-  z-index: 5;
+input[type='checkbox'] {
+  min-height: 0;
+  width: 19px;
+  height: 19px;
+  accent-color: var(--teal);
 }
-nav .wrap {
+header {
+  background: var(--navy);
+  color: white;
+}
+nav,
+.heading,
+.bar,
+.actions,
+.file,
+.person,
+.legend,
+.point,
+.brand,
+.value {
   display: flex;
   align-items: center;
-  gap: 16px;
-  min-height: 58px;
+  gap: 12px;
   flex-wrap: wrap;
 }
-.brand {
+nav.shell {
   display: flex;
   align-items: center;
+  padding: 15px 0;
   gap: 10px;
-  font-family: 'IBM Plex Serif', serif;
-  font-weight: 600;
-  margin-right: auto;
 }
 nav button {
+  background: transparent;
   border: 0;
-  background: none;
-  padding: 6px 2px;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  color: var(--mut);
+  color: #daebf0;
 }
-nav button.on {
-  color: var(--cy);
-  border-color: var(--cy);
+nav button:hover,
+nav button.selected:not(.brand) {
+  background: #214353;
+  color: #fff;
 }
-.strip {
-  background: linear-gradient(90deg, #2a1e05, #0f2a40);
-  border-bottom: 1px solid #5a4210;
-  color: #ffd98a;
-  font-size: 0.84rem;
-  padding: 7px 0;
+nav .brand {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+  padding: 0;
+  margin-left: 40px;
+  color: white;
+  text-align: right;
 }
-.hero {
-  position: relative;
-  overflow: hidden;
-  border-bottom: 1px solid var(--line);
-  background: linear-gradient(120deg, rgba(15, 45, 85, 0.55), rgba(5, 10, 22, 0.2));
+.brand small {
+  font-size: 12px;
+  color: #a6c6cc;
+  letter-spacing: 1.1px;
+  font-weight: 400;
 }
-.hero:after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    90deg,
-    transparent 40%,
-    rgba(255, 179, 71, 0.08) 50%,
-    transparent 60%
-  );
-  pointer-events: none;
+.grow {
+  flex: 1;
 }
-.hero .wrap {
-  display: grid;
-  grid-template-columns: 1.1fr 0.9fr;
-  gap: 34px;
+.demo,
+.tag,
+.badge {
+  display: inline-flex;
   align-items: center;
-  padding-top: 48px;
-  padding-bottom: 48px;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
 }
-.hero p {
-  color: var(--mut);
-  max-width: 54ch;
+.demo {
+  color: #abf6e5;
+  background: #1b4650;
+  border: 1px solid #32626b;
 }
-.hero svg.bg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.22;
-  pointer-events: none;
+.demo:before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #6ee3cc;
+}
+.heading,
+.bar {
+  justify-content: space-between;
+}
+.heading {
+  margin: 24px 0 18px;
+}
+.eyebrow,
+.orientation {
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--teal);
+  text-align: right;
+}
+.card {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: 0 4px 16px #17384d05;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+.patient {
+  display: flex;
+  gap: 22px;
+  align-items: center;
+  padding: 16px 22px;
+  flex-wrap: wrap;
+}
+.patient > * {
+  flex: 1;
+  min-width: 175px;
+}
+.patient .person {
+  flex: 1.25;
+  min-width: 240px;
+}
+.person b {
+  font-size: 18px;
+  letter-spacing: 0.7px;
+}
+.avatar {
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  width: 48px;
+  height: 48px;
+  font: 700 18px Arial;
+  color: var(--teal);
+  background: var(--pale);
+}
+.context {
+  font-size: 14px;
+  font-weight: 600;
+}
+.workspace {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 18px;
+}
+.workspace > div {
+  min-width: 0;
+}
+.gridmap {
+  border: 1px solid #d9e9ec;
+  border-radius: 14px;
+  background:
+    radial-gradient(#cadcde 0.85px, transparent 0.95px) center/16px 16px,
+    #f5fafb;
+  margin: 14px 0;
+  position: relative;
 }
 .hand {
   width: 100%;
-  max-width: 400px;
+  height: clamp(340px, 44vh, 475px);
   display: block;
-  margin: 0 auto;
-  filter: drop-shadow(0 0 14px rgba(79, 227, 240, 0.35))
-    drop-shadow(0 0 22px rgba(255, 179, 71, 0.18));
+  filter: drop-shadow(0 5px 6px #1542520d);
 }
-.hand polyline,
-.hand polygon {
-  transition: opacity 0.3s;
-}
-.card {
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 16px;
-  margin: 14px 0;
-  box-shadow:
-    0 0 0 1px rgba(79, 227, 240, 0.04),
-    0 10px 30px rgba(0, 0, 0, 0.35);
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-}
-.tile {
-  border-left: 3px solid var(--cy);
-  padding: 2px 0 2px 14px;
-}
-.tile b {
-  font-family: 'IBM Plex Serif', serif;
-  font-size: 1.6rem;
-  display: block;
-  color: var(--am);
-  text-shadow: 0 0 12px rgba(255, 179, 71, 0.4);
-}
-.tile span {
-  font-size: 0.8rem;
-  color: var(--mut);
-}
-.steps {
-  counter-reset: s;
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-.steps li {
-  counter-increment: s;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px 14px 14px 52px;
-  position: relative;
-}
-.steps li:before {
-  content: counter(s);
+.orientation {
   position: absolute;
-  left: 14px;
-  top: 12px;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--am), var(--cy));
-  box-shadow: 0 0 12px rgba(255, 179, 71, 0.5);
-  color: #06202a;
-  text-align: center;
-  line-height: 26px;
-  font-weight: 600;
+  top: 15px;
+  left: 15px;
+  font-size: 10px;
+  color: #5b7580;
 }
-.row {
-  display: flex;
+[data-cell][role='button'] {
+  cursor: pointer;
+}
+[data-cell] text {
+  pointer-events: none;
+}
+.legend {
   gap: 10px;
-  flex-wrap: wrap;
-  align-items: center;
+  justify-content: center;
 }
-.f {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: 12px;
+.value {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 1.7;
 }
-.pill {
-  display: inline-block;
-  padding: 1px 9px;
-  border-radius: 99px;
-  font-size: 0.78rem;
-  border: 1px solid var(--line);
-  color: var(--mut);
+.value i {
+  font: 700 14px/18px Arial;
+  color: white;
+  width: 18px;
+  flex-shrink: 0;
+  text-align: center;
+  border-radius: 50%;
 }
-.pill.late {
-  border-color: var(--rd);
-  color: var(--rd);
+.mapcard .muted {
+  text-align: center;
+  margin: 12px 0 0;
 }
-.pill.now {
-  border-color: var(--am);
-  color: var(--am);
+.tag,
+.badge.same {
+  color: #056455;
+  background: var(--pale);
+}
+.badge {
+  background: #eff3f6;
+  color: #4d6372;
+  padding: 3px 10px;
+  font-size: 12px;
+}
+.badge.different {
+  background: #e8effd;
+  color: #274e9b;
+}
+.scroll {
+  overflow-x: auto;
 }
 table {
-  border-collapse: collapse;
   width: 100%;
+  border-collapse: collapse;
+  text-align: right;
+  margin: 13px 0;
+  font-size: 14px;
 }
 td,
 th {
-  padding: 7px 8px;
-  border-bottom: 1px solid var(--line);
-  text-align: left;
-  font-size: 0.9rem;
+  padding: 10px 8px;
+  border-bottom: 1px solid #e7eef0;
 }
 th {
+  font-size: 13px;
+  background: #f3f7f9;
   color: var(--mut);
-  font-weight: 500;
 }
-.exam {
+td small {
+  font-size: 12px;
+  line-height: 1.4;
+}
+summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--teal);
+}
+.metadata {
+  font-size: 14px;
+}
+.prose {
+  max-width: 790px;
+  margin: 30px auto;
+  padding: 30px;
+}
+.prose h2 {
+  margin-top: 18px;
+}
+.fields,
+.checks,
+.choices {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 16px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 18px 0;
 }
-.stage {
-  position: relative;
-  background: #040a14;
-  border-radius: 12px;
-  overflow: hidden;
-  min-height: 280px;
+.actions {
+  margin: 10px 0;
+}
+.file,
+.point {
+  border-bottom: 1px solid var(--line);
+  padding: 14px 0;
+}
+.file > div,
+.file > span,
+.point strong {
+  flex: 1;
+}
+.empty {
+  padding: 60px 20px;
+  text-align: center;
+}
+fieldset {
   border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  margin: 16px 0;
+  padding: 12px;
 }
-.stage video {
-  display: none;
+.checks label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
 }
-.stage canvas {
+.note,
+.warning {
+  background: #edf6f6;
+  padding: 12px 16px;
+  border-radius: 10px;
+}
+.warning {
+  background: #fff1db;
+  color: #814012;
+}
+.feed {
+  position: relative;
+}
+video,
+canvas {
   width: 100%;
   display: block;
 }
-.lv {
-  display: grid;
-  gap: 8px;
-  margin: 10px 0;
-}
-.lv button {
-  padding: 12px;
-  font-weight: 600;
-  text-align: left;
-  border-width: 2px;
-}
-.lv .l0 {
-  border-color: var(--rd);
-  color: var(--rd);
-}
-.lv .l1 {
-  border-color: var(--am);
-  color: var(--am);
-}
-.lv .l2 {
-  border-color: var(--gr);
-  color: var(--gr);
-}
-.chip {
-  border: 1px solid var(--line);
-  border-radius: 99px;
-  padding: 3px 10px;
-  font-size: 0.8rem;
-  background: #071222;
-  cursor: pointer;
-}
-.chip.on {
-  background: var(--cy);
-  color: #06202a;
-  border-color: var(--cy);
-}
-.cl {
-  max-height: 220px;
-  overflow: auto;
-  font-size: 0.85rem;
-}
-.cl div {
-  padding: 3px 6px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  gap: 7px;
-  align-items: center;
-}
-.cl div.cur {
-  background: #0f2a44;
-}
-.dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #2b4159;
-  flex: none;
-}
-.bar {
-  display: flex;
-  height: 12px;
-  border-radius: 6px;
-  overflow: hidden;
-  background: #15283d;
-}
-.leg {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  font-size: 0.8rem;
-  color: var(--mut);
-}
-.leg i {
-  display: inline-block;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-right: 5px;
-}
-.prog {
-  height: 6px;
-  border-radius: 4px;
-  background: #15283d;
-  overflow: hidden;
-}
-.prog span {
-  display: block;
+canvas {
+  position: absolute;
+  inset: 0;
   height: 100%;
-  background: var(--cy);
-  width: 0;
+}
+progress {
+  width: 100%;
+  accent-color: var(--teal);
+}
+footer.shell {
+  padding: 3px 0 24px;
 }
 .toast {
   position: fixed;
-  bottom: 16px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: linear-gradient(90deg, var(--cy), #7ad8ff);
-  color: #06202a;
-  padding: 9px 16px;
-  border-radius: 8px;
-  z-index: 9;
-  font-weight: 500;
+  width: max-content;
+  max-width: 90vw;
+  background: #153444;
+  color: white;
+  box-shadow: 0 5px 12px #15344426;
+  border-radius: 12px;
+  padding: 12px 19px;
+  z-index: 10;
 }
-.muted {
-  color: var(--mut);
-  font-size: 0.85rem;
-}
-footer {
-  padding: 26px 0 40px;
-  color: var(--mut);
-  font-size: 0.8rem;
-}
-@media (max-width: 820px) {
-  .hero .wrap,
-  .exam {
+@media (max-width: 950px) {
+  .workspace {
     grid-template-columns: 1fr;
+  }
+  .shell {
+    max-width: 740px;
+  }
+  nav.shell {
+    flex-wrap: wrap;
+  }
+  .brand {
+    width: 100%;
+  }
+  .demo {
+    position: absolute;
+    left: 4%;
+    top: 20px;
+  }
+  .patient .person {
+    min-width: 50%;
+  }
+  .patient .context {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 580px) {
+  body {
+    font-size: 14px;
+  }
+  .card,
+  .prose {
+    padding: 14px;
+    border-radius: 14px;
+    margin-bottom: 12px;
+  }
+  .shell {
+    width: 94%;
+  }
+  nav.shell {
+    gap: 4px;
+    padding: 12px 0 6px;
+  }
+  nav .brand {
+    font-size: 15px;
+    margin-left: 0;
+  }
+  .brand small {
+    font-size: 10px;
+  }
+  .demo {
+    font-size: 11px;
+    padding: 3px 6px;
+  }
+  button {
+    font-size: 13px;
+    padding: 6px 10px;
+  }
+  .heading {
+    margin: 16px 0 10px;
+    gap: 5px;
+  }
+  .heading .actions {
+    margin: 0;
+    gap: 5px;
+  }
+  .patient {
+    gap: 10px;
+  }
+  .patient > * {
+    min-width: 130px;
+  }
+  .patient .person {
+    flex-basis: 100%;
+  }
+  .fields {
+    grid-template-columns: 1fr;
+  }
+  .checks {
+    gap: 7px;
+  }
+  .checks label {
+    font-size: 12px;
+  }
+  .workspace {
+    gap: 3px;
+  }
+  .file > div {
+    flex-basis: 100%;
+  }
+  td,
+  th {
+    font-size: 12px;
+    padding: 9px 4px;
+  }
+  td small {
+    font-size: 10px;
+  }
+  .value {
+    font-size: 12px;
+  }
+  .badge {
+    white-space: normal;
+    font-size: 11px;
+    padding: 3px 5px;
+  }
+  .point {
+    gap: 4px;
+  }
+  .hand {
+    height: 330px;
+  }
+  .results {
+    padding: 11px;
   }
 }
 @media print {
-  nav,
-  .strip,
+  header,
   button,
-  footer,
-  .noprint {
+  .noprint,
+  #notices,
+  progress {
     display: none !important;
   }
+  .heading:before {
+    content: 'عرض تجريبي · بيانات افتراضية فقط · غير معتمد سريريًا';
+    font-weight: bold;
+  }
   body {
-    background: #fff;
-    color: #000;
+    background: white;
+    font-size: 11pt;
+    color: #172f39;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .shell {
+    width: 100%;
+    max-width: none;
+  }
+  .workspace {
+    display: block;
+  }
+  .hand {
+    height: 255px;
   }
   .card {
+    padding: 10px;
+    box-shadow: none;
+    margin: 8px 0;
+  }
+  tr,
+  .mapcard,
+  .metadata {
     break-inside: avoid;
-    background: #fff;
-    border-color: #bbb;
+  }
+  .scroll {
+    overflow: visible;
+  }
+  .value {
+    white-space: nowrap;
+  }
+  details:not([open]) {
+    display: none;
   }
 }
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="filter:drop-shadow(0 0 6px rgba(255,179,71,.6))"><circle cx="7" cy="8" r="3" fill="#4fe3f0"/><circle cx="23" cy="7" r="3" fill="#ffb347"/><circle cx="15" cy="23" r="3" fill="#3ddc97"/><path d="M7 8L23 7M7 8L15 23M23 7L15 23" stroke="#93aac4" stroke-width="1.3" fill="none"/></svg>Nerve Recovery Map</div>
-<button data-go="home">Overview</button><button data-go="list">Clinic</button><button data-go="safety">Safety</button>
-</div></nav>
-<div class="strip"><div class="wrap"><b>Prototype.</b> Documentation aid, not a medical device. It does not diagnose, grade recovery or recommend treatment. Not clinically validated. Use fictional or de-identified codes only.</div></div>
-<main id="app"></main>
-<footer><div class="wrap">Nerve Recovery Map, Draft 4. Juwairiah Sabry, Heba Abdulrahman, Omar Mohammed. Sulaiman Al Rajhi University. YouthX Global Campus Innovation Challenge 2027.<br>Sources: Padovano et al., Hand 2022; Aman et al., J Pers Med 2022; systematic review of outcome measures, Neurosurgery 2021.</div></footer>
+<header><nav class="shell">
+<button data-go="report" class="brand" aria-label="خريطة الإحساس">
+<svg width="43" height="43" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#6ee3cc"/>
+<path d="M22 36V21m0 5L10 14m12 9L34 11M22 18V9M15 19V10m12 8h8" stroke="#0e3443" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="#0e3443"><circle cx="22" cy="9" r="3"/><circle cx="10" cy="14" r="3"/><circle cx="34" cy="11" r="3"/></g></svg>
+<span>خريطة تعافي الأعصاب<small dir="ltr">Nerve Recovery Map</small></span></button>
+<button data-go="report">الخريطة</button><button data-go="list">الملفات</button><button data-go="safety">الدليل والخصوصية</button>
+<span class="grow"></span><span class="demo">عرض تجريبي</span>
+</nav></header>
+<main id="app" class="shell" tabindex="-1"></main>
+<footer class="shell">بيانات افتراضية فقط · تخزين محلي غير مشفّر · أداة توثيق غير معتمدة سريريًا، لا تشخّص ولا تقيس تجدد العصب ولا توصي بالعلاج.</footer>
+<div id="notices" role="status"></div>
 <script>
 (() => {
   var __create = Object.create;
@@ -497,64 +685,86 @@ footer {
 
   // src/ui.js
   var $ = (selector) => document.querySelector(selector);
-  var today = () => (/* @__PURE__ */ new Date()).toLocaleDateString("en-CA");
-  var esc = (s) => String(s ?? "").replace(
-    /[&<>"]/g,
-    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]
-  );
   var cap = (s) => s[0].toUpperCase() + s.slice(1);
-  function toast(m) {
-    const t = document.createElement("div");
-    t.className = "toast";
-    t.textContent = m;
-    document.body.append(t);
-    setTimeout(() => t.remove(), 3200);
+  function today() {
+    const date = /* @__PURE__ */ new Date();
+    return new Date(date - date.getTimezoneOffset() * 6e4).toISOString().slice(0, 10);
   }
-
-  // src/records.js
-  var STORAGE_KEY = "nrm_site_v2";
-  function loadPatients() {
-    try {
-      const patients2 = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
-      return patients2.filter((patient) => !String(patient.code || "").startsWith("DEMO"));
-    } catch {
-      return [];
-    }
+  var esc = (s) => String(s ?? "").replace(
+    /[&<>"']/g,
+    (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]
+  );
+  function toast(text) {
+    const element = document.createElement("div");
+    element.className = "toast";
+    element.textContent = text;
+    $("#notices").replaceChildren(element);
+    setTimeout(() => element.remove(), 4600);
   }
-  function savePatients(patients2, notify) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(patients2));
-    } catch {
-      notify("Browser storage unavailable. Export a backup.");
-    }
+  var handName = (h) => h === "R" ? "\u0627\u0644\u064A\u0645\u0646\u0649" : "\u0627\u0644\u064A\u0633\u0631\u0649";
+  var nerve = {
+    median: "\u0627\u0644\u0645\u062A\u0648\u0633\u0637 \xB7 Median",
+    ulnar: "\u0627\u0644\u0632\u0646\u062F\u064A \xB7 Ulnar",
+    mixed: "\u0645\u062A\u062F\u0627\u062E\u0644 \xB7 Mixed"
+  };
+  var levels = { wrist: "\u0627\u0644\u0631\u0633\u063A", forearm: "\u0627\u0644\u0633\u0627\u0639\u062F", palm: "\u0627\u0644\u0643\u0641" };
+  var repair = { repair: "\u0625\u0635\u0644\u0627\u062D", injury: "\u0625\u0635\u0627\u0628\u0629", graft: "\u0637\u064F\u0639\u0645 \u0639\u0635\u0628\u064A", transfer: "\u0646\u0642\u0644 \u0639\u0635\u0628\u064A" };
+  var flags = {
+    uncertain: "\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u063A\u064A\u0631 \u0645\u0624\u0643\u062F\u0629",
+    discordant: "\u0625\u062C\u0627\u0628\u0627\u062A \u0645\u062A\u0639\u0627\u0631\u0636\u0629",
+    misreferral: "\u0625\u062D\u0633\u0627\u0633 \u0641\u064A \u0645\u0648\u0636\u0639 \u0622\u062E\u0631",
+    pain: "\u0623\u0644\u0645",
+    allodynia: "\u0623\u0644\u0645 \u0639\u0646\u062F \u0644\u0645\u0633 \u062E\u0641\u064A\u0641",
+    location: "\u0645\u0648\u0636\u0639 \u063A\u064A\u0631 \u0645\u0624\u0643\u062F"
+  };
+  var responses = {
+    absent: "\u0644\u0645 \u064A\u0634\u0639\u0631",
+    reduced: "\u0623\u0642\u0644 \u0645\u0646 \u0627\u0644\u0645\u0631\u062C\u0639",
+    similar: "\u0645\u0645\u0627\u062B\u0644 \u0644\u0644\u0645\u0631\u062C\u0639",
+    detected: "\u0634\u0639\u0631 \u0628\u0627\u0644\u062E\u064A\u0637",
+    untested: "\u0644\u0645 \u064A\u064F\u0641\u062D\u0635"
+  };
+  var color = {
+    absent: "#c65336",
+    reduced: "#b67a12",
+    similar: "#087c70",
+    detected: "#166fad",
+    untested: "#758397"
+  };
+  var symbols = { absent: "\xD7", reduced: "\u2212", similar: "=", detected: "\u2713", untested: "\xB7" };
+  var refs = { opposite: "\u0627\u0644\u064A\u062F \u0627\u0644\u0645\u0642\u0627\u0628\u0644\u0629", forearm: "\u0627\u0644\u0633\u0627\u0639\u062F" };
+  function protocolName(p) {
+    const stimulus = p.mode === "swm" ? `SWM \xB7 ${p.mark} / ${p.grams} g` : p.stimulus === "touch" ? "\u0644\u0645\u0633 \u062E\u0641\u064A\u0641 \xB7 Light touch" : "\u0642\u0637\u0646 \xB7 Cotton";
+    return `<bdi>${esc(stimulus)}</bdi> \xB7 \u0627\u0644\u0645\u0631\u062C\u0639 ${refs[p.ref]}`;
   }
-  function mergeBackup(patients2, text) {
-    JSON.parse(text).forEach((record) => {
-      if (record && record.id && record.code && !patients2.some((p) => p.id == record.id)) {
-        patients2.push(record);
-      }
-    });
-  }
-  function matchingPatients(patients2, query2) {
-    const q = (query2 || "").trim().toLowerCase();
-    return patients2.filter(
-      (p) => !q || (p.name || "").toLowerCase().includes(q) || (p.code || "").toLowerCase().includes(q)
-    ).sort((a, b) => (a.next || "9").localeCompare(b.next || "9"));
-  }
-  var uid = () => "p" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  var byDate = (a, b) => a.date.localeCompare(b.date);
-  function reviewHistory(reviews) {
-    const sorted = reviews.slice().sort(byDate);
-    const last = sorted.at(-1);
-    const same = sorted.filter((review) => review.hand == last.hand);
-    return {
-      sorted,
-      last,
-      same,
-      previous: same.at(-2),
-      baseline: same.find((review) => review !== last)
+  function label(id) {
+    const [f, s, d] = id.split("_");
+    const names = {
+      index: "\u0627\u0644\u0633\u0628\u0627\u0628\u0629",
+      middle: "\u0627\u0644\u0648\u0633\u0637\u0649",
+      ring: "\u0627\u0644\u0628\u0646\u0635\u0631",
+      little: "\u0627\u0644\u062E\u0646\u0635\u0631",
+      thumb: "\u0627\u0644\u0625\u0628\u0647\u0627\u0645"
     };
+    if (names[f]) {
+      const segment = s === "pad" ? "\u0644\u0628\u0651 " + (d === "r" ? "\u0643\u0639\u0628\u0631\u064A" : "\u0632\u0646\u062F\u064A") : s === "prox" || f === "thumb" ? "\u0633\u0644\u0627\u0645\u064A\u0629 \u0642\u0631\u064A\u0628\u0629" : "\u0633\u0644\u0627\u0645\u064A\u0629 \u0648\u0633\u0637\u0649";
+      return names[f] + " \xB7 " + segment;
+    }
+    return {
+      thenar: "\u0628\u0627\u0631\u0632\u0629 \u0627\u0644\u0625\u0628\u0647\u0627\u0645",
+      hypo: "\u0628\u0627\u0631\u0632\u0629 \u0627\u0644\u062E\u0646\u0635\u0631",
+      palm_r: "\u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F \xB7 \u0627\u0644\u062C\u0647\u0629 \u0627\u0644\u0643\u0639\u0628\u0631\u064A\u0629",
+      palm_u: "\u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F \xB7 \u0627\u0644\u062C\u0647\u0629 \u0627\u0644\u0632\u0646\u062F\u064A\u0629"
+    }[id];
   }
+  var options = (map, selected) => Object.entries(map).map(
+    ([key, name]) => `<option value="${esc(key)}" ${key === selected ? "selected" : ""}>${esc(name)}</option>`
+  ).join("");
+  function reading(r) {
+    if (!r) return "\u2014";
+    return `<span class="value"><i style="background:${color[r.response]}">${symbols[r.response]}</i>${responses[r.response]}</span>${r.flags.length ? '<small class="alert">' + r.flags.map((f) => flags[f]).join("\u060C ") + "</small>" : ""}`;
+  }
+  var fileWarning = "\u0644\u0644\u0639\u0631\u0636 \u0641\u0642\u0637. \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u062D\u0644\u064A\u0629 \u0648\u063A\u064A\u0631 \u0645\u0634\u0641\u0651\u0631\u0629. \u0644\u0627 \u062A\u0633\u062A\u062E\u062F\u0645 \u0623\u064A \u0645\u0639\u0644\u0648\u0645\u0627\u062A \u0623\u0648 \u0635\u0648\u0631 \u062D\u0642\u064A\u0642\u064A\u0629. \u0647\u0644 \u062A\u0631\u064A\u062F \u0627\u0644\u0645\u062A\u0627\u0628\u0639\u0629 \u0628\u0628\u064A\u0627\u0646\u0627\u062A \u0627\u0641\u062A\u0631\u0627\u0636\u064A\u0629 \u0641\u0642\u0637\u061F";
 
   // src/atlas.js
   var segments = {
@@ -573,11 +783,11 @@ footer {
   }
   var CELLS = [];
   for (const finger of Object.keys(fingerBases)) {
-    for (const [segment, label] of Object.entries(segments)) {
+    for (const [segment, label2] of Object.entries(segments)) {
       const autonomous = segment.startsWith("pad") && ["index", "little"].includes(finger);
       CELLS.push({
         id: finger + "_" + segment,
-        label: cap(finger) + " " + label,
+        label: cap(finger) + " " + label2,
         t: territory(finger, segment),
         z: autonomous ? "autonomous" : "overlap"
       });
@@ -593,22 +803,6 @@ footer {
     { id: "palm_u", label: "Palm, ulnar part", t: "ulnar", z: "overlap" }
   );
   var CELL_BY_ID = Object.fromEntries(CELLS.map((c) => [c.id, c]));
-  var CORE = {
-    median: [
-      "thumb_pad_r",
-      "thumb_pad_u",
-      "index_pad_r",
-      "index_pad_u",
-      "middle_pad_r",
-      "middle_pad_u",
-      "ring_pad_r",
-      "index_mid",
-      "middle_mid",
-      "palm_r"
-    ],
-    ulnar: ["little_pad_r", "little_pad_u", "ring_pad_u", "little_mid", "little_prox", "palm_u"]
-  };
-  var EXTRA = { median: ["thenar"], ulnar: ["hypo"] };
   var SCHEMATIC = [
     [150, 325],
     [105, 288],
@@ -657,571 +851,1021 @@ footer {
     return map;
   }
 
-  // src/exam.js
-  function createExam(patient, { date, hand, stim, ref }) {
-    const previous = patient.reviews.filter((review) => review.hand == hand).sort(byDate).at(-1);
-    const order = CORE[patient.nerve].slice();
-    return {
-      pid: patient.id,
-      date,
-      hand,
-      stim,
-      ref,
-      cells: {},
-      order,
-      extra: EXTRA[patient.nerve].slice(),
-      cur: order[0],
-      fl: {},
-      prev: previous || null
-    };
+  // src/schema.js
+  var SCHEMA = 3;
+  var KEY = "nrm_synthetic_v3";
+  var MAX_BYTES = 15e5;
+  var FLAGS = ["uncertain", "discordant", "misreferral", "pain", "allodynia", "location"];
+  var RESPONSES = {
+    quick: ["absent", "reduced", "similar", "untested"],
+    swm: ["absent", "detected", "untested"]
+  };
+  var documentFor = (patients2) => ({ schema: SCHEMA, synthetic: true, patients: patients2 });
+  function check(ok) {
+    if (!ok) throw new Error("invalid backup");
   }
-  function recordLevel(exam2, level) {
-    if (!exam2?.cur) return;
-    exam2.cells[exam2.cur] = { l: level, f: { ...exam2.fl } };
-    exam2.fl = {};
-    const plan = exam2.order.concat(exam2.extra);
-    const index = plan.indexOf(exam2.cur);
-    exam2.cur = plan.slice(index + 1).concat(plan.slice(0, index)).find((id) => !exam2.cells[id]) || null;
+  function exact(object, fields) {
+    check(
+      object && Object.getPrototypeOf(object) === Object.prototype && Object.keys(object).length === fields.length && fields.every((k) => Object.hasOwn(object, k))
+    );
   }
-  function finishReview(patient, exam2) {
-    if (!Object.keys(exam2.cells).length) return false;
-    const { date, hand, stim, ref, cells } = exam2;
-    patient.reviews.push({ id: uid(), date, hand, stim, ref, cells });
-    patient.reviews.sort(byDate);
-    return true;
+  var validId = (id) => typeof id === "string" && /^p[a-z0-9]{4,40}$/.test(id);
+  function validDate(d) {
+    if (typeof d !== "string" || !/^20\d\d-\d\d-\d\d$/.test(d)) return false;
+    const date = new Date(d);
+    return Number.isFinite(+date) && date.toISOString().slice(0, 10) === d;
+  }
+  var instant = (t) => typeof t === "string" && Number.isFinite(Date.parse(t)) && new Date(t).toISOString() === t;
+  var validCode = (code) => typeof code === "string" && /^DEMO-[0-9]{3,5}$/.test(code);
+  function protocol(p) {
+    exact(p, ["mode", "stimulus", "ref", "mark", "grams", "version"]);
+    check(p.version === "palmar-1" && ["opposite", "forearm"].includes(p.ref));
+    if (p.mode === "quick")
+      check(["cotton", "touch"].includes(p.stimulus) && p.mark === null && p.grams === null);
+    else
+      check(
+        p.mode === "swm" && p.stimulus === "monofilament" && typeof p.mark === "string" && /^\d\.\d{2}$/.test(p.mark) && Number.isFinite(p.grams) && p.grams > 0 && p.grams <= 1e3
+      );
+  }
+  function reading2(r, mode) {
+    exact(r, [
+      "response",
+      "flags",
+      "position",
+      "method",
+      "confirmedAt",
+      "recordedAt",
+      "score",
+      "corrected"
+    ]);
+    check(
+      RESPONSES[mode].includes(r.response) && Array.isArray(r.flags) && r.flags.every((f) => FLAGS.includes(f)) && new Set(r.flags).size === r.flags.length
+    );
+    exact(r.position, ["x", "y"]);
+    check(Object.values(r.position).every((n) => Number.isFinite(n) && Math.abs(n) < 5));
+    check(instant(r.confirmedAt) && instant(r.recordedAt) && typeof r.corrected === "boolean");
+    check(
+      r.method === "manual" && r.score === null || r.method === "finger" && Number.isFinite(r.score) && r.score >= 0 && r.score <= 1
+    );
+  }
+  function parseBackup(text) {
+    check(typeof text === "string" && new TextEncoder().encode(text).length <= MAX_BYTES);
+    const root = JSON.parse(text);
+    if (Array.isArray(root) || root?.schema !== SCHEMA) throw Error("version");
+    exact(root, ["schema", "synthetic", "patients"]);
+    check(root.synthetic === true && Array.isArray(root.patients) && root.patients.length <= 150);
+    const codes = /* @__PURE__ */ new Set(), ids = /* @__PURE__ */ new Set();
+    for (const p of root.patients) {
+      exact(p, ["id", "code", "nerve", "level", "repair", "next", "reviews"]);
+      check(validCode(p.code) && !codes.has(p.code) && validId(p.id) && !ids.has(p.id));
+      codes.add(p.code);
+      ids.add(p.id);
+      check(
+        ["median", "ulnar"].includes(p.nerve) && ["wrist", "palm", "forearm"].includes(p.level) && ["repair", "injury", "graft", "transfer"].includes(p.repair)
+      );
+      check(p.next === "" || validDate(p.next));
+      check(Array.isArray(p.reviews) && p.reviews.length <= 150);
+      for (const v of p.reviews) {
+        exact(v, ["id", "date", "hand", "protocol", "createdAt", "source", "cells"]);
+        check(validId(v.id) && !ids.has(v.id) && validDate(v.date) && ["R", "L"].includes(v.hand));
+        ids.add(v.id);
+        check(instant(v.createdAt) && ["fixture", "session"].includes(v.source));
+        protocol(v.protocol);
+        check(
+          v.cells && Object.getPrototypeOf(v.cells) === Object.prototype && Object.keys(v.cells).length > 0
+        );
+        for (const [key, r] of Object.entries(v.cells)) {
+          check(Object.hasOwn(CELL_BY_ID, key));
+          reading2(r, v.protocol.mode);
+        }
+      }
+    }
+    return root.patients;
   }
 
-  // src/views/hand.js
-  var LEVEL_COLORS = ["#ff6b6b", "#ffb347", "#3ddc97"];
-  var LEVEL_NAMES = ["Not felt", "Felt, reduced", "Felt normal"];
-  var CHANGE_COLORS = { imp: "#3ddc97", wor: "#ff6b6b", same: "#8ea6bf", nc: "#4a5d73" };
-  function handSVG(levels, changes, selected) {
-    const map = atlas(SCHEMATIC), fw = map.fw, L = SCHEMATIC, fingers = [
-      [5, 6, 7, 8],
-      [9, 10, 11, 12],
-      [13, 14, 15, 16],
-      [17, 18, 19, 20],
-      [1, 2, 3, 4]
-    ];
-    const line = (ids, w, c) => '<polyline points="' + ids.map((i) => L[i].x + "," + L[i].y).join(" ") + '" fill="none" stroke="' + c + '" stroke-width="' + w + '" stroke-linecap="round" stroke-linejoin="round"/>', palm = [0, 1, 5, 9, 13, 17].map((i) => L[i].x + "," + L[i].y).join(" ");
-    let s = '<svg class="hand" viewBox="0 0 300 350" role="img" aria-label="Schematic palmar hand with atlas cells">';
-    [1, 0].forEach((k) => {
-      const w = k ? 32 : 28, c = k ? "#2a4766" : "#1d3350";
-      fingers.forEach((f) => s += line(f, w, c));
-      s += '<polygon points="' + palm + '" fill="' + c + '" stroke="' + c + '" stroke-width="' + (k ? 46 : 42) + '" stroke-linejoin="round"/>';
-    });
-    CELLS.forEach((c) => {
-      const p = map[c.id], l = levels && levels[c.id] ? levels[c.id].l : -1, change = changes && changes[c.id], isSelected = selected == c.id;
-      s += '<circle data-cell="' + c.id + '" cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="' + (fw * 0.3).toFixed(1) + '" fill="' + (l < 0 ? "#2b4159" : LEVEL_COLORS[l]) + '" stroke="' + (isSelected ? "#e6f0fa" : change ? CHANGE_COLORS[change] : "#0c1a2e") + '" stroke-width="' + (isSelected ? 3 : change && change != "same" ? 3 : 1.2) + '" style="cursor:pointer"><title>' + esc(c.label) + (l >= 0 ? ": " + LEVEL_NAMES[l] : "") + "</title></circle>";
-    });
-    return s + "</svg>";
+  // src/records.js
+  var uid = () => "p" + crypto.randomUUID().replaceAll("-", "");
+  function loadPatients(seed) {
+    const text = localStorage.getItem(KEY);
+    return text === null ? seed() : parseBackup(text);
+  }
+  function savePatients(patients2) {
+    const text = JSON.stringify(documentFor(patients2));
+    parseBackup(text);
+    localStorage.setItem(KEY, text);
+  }
+  function mergeBackup(patients2, text) {
+    const additions = [];
+    for (const p of parseBackup(text)) {
+      const existing = patients2.find((item) => item.id === p.id || item.code === p.code);
+      if (!existing) additions.push(p);
+      else if (JSON.stringify(existing) !== JSON.stringify(p)) throw Error("collision");
+    }
+    return parseBackup(JSON.stringify(documentFor([...patients2, ...additions])));
+  }
+  function matchingPatients(patients2, query2 = "") {
+    return patients2.filter((p) => p.code.includes(query2.trim().toUpperCase())).sort((a, b) => (a.next || "9").localeCompare(b.next || "9"));
+  }
+  var byDate = (a, b) => a.date.localeCompare(b.date) || (a.createdAt || "").localeCompare(b.createdAt || "");
+  function reviewHistory(reviews, id) {
+    const sorted = reviews.slice().sort(byDate);
+    const last = sorted.find((v) => v.id === id && id) || sorted.at(-1);
+    const same = sorted.slice(0, sorted.indexOf(last) + 1).filter((v) => v.hand === last.hand);
+    return {
+      sorted,
+      last,
+      same,
+      previous: same.at(-2),
+      baseline: same.length > 1 ? same[0] : void 0
+    };
+  }
+
+  // src/registration.js
+  var distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  function frame(points) {
+    const wrist = points[0], middle = points[9], width = distance(points[5], points[17]);
+    const length = distance(wrist, middle);
+    if (!width || !length) return null;
+    const x = (middle.x - wrist.x) / length, y = (middle.y - wrist.y) / length;
+    const cross = x * (points[17].y - points[5].y) - y * (points[17].x - points[5].x);
+    if (Math.abs(cross) < width * 0.6) return null;
+    const sign = Math.sign(cross);
+    const project = (p) => {
+      const dx = (p.x - wrist.x) / width, dy = (p.y - wrist.y) / width;
+      return { x: sign * (x * dy - y * dx), y: x * dx + y * dy };
+    };
+    return { width, project, side: sign === 1 ? "L" : "R" };
+  }
+  var reference = atlas(SCHEMATIC);
+  var center = (id) => frame(SCHEMATIC).project(reference[id]);
+  function localMap(points) {
+    const map = atlas(points);
+    for (const [name, end] of Object.entries({
+      thumb: 4,
+      index: 8,
+      middle: 12,
+      ring: 16,
+      little: 20
+    })) {
+      const a = points[end - 1], b = points[end], len = distance(a, b);
+      if (!len) return null;
+      const nx = -(b.y - a.y) / len, ny = (b.x - a.x) / len;
+      const towardIndex = (points[5].x - points[17].x) * nx + (points[5].y - points[17].y) * ny;
+      for (const side of ["r", "u"]) {
+        const shift = Math.sign(towardIndex) * map.fw * 0.3 * (side === "r" ? 1 : -1);
+        map[name + "_pad_" + side] = {
+          x: a.x + 0.6 * (b.x - a.x) + nx * shift,
+          y: a.y + 0.6 * (b.y - a.y) + ny * shift
+        };
+      }
+    }
+    return map;
+  }
+  function region(map, point) {
+    if (!map) return null;
+    const [best, next] = CELLS.map(({ id }) => ({ id, d: distance(map[id], point) / map.fw })).sort(
+      (a, b) => a.d - b.d
+    );
+    if (best.d > 0.68 || next.d - best.d < 0.12) return null;
+    return { id: best.id, edge: best.d > 0.45 || next.d - best.d < 0.24 };
+  }
+
+  // src/exam.js
+  function createExam(patient, { date, hand, protocol: protocol2 }) {
+    const prev = patient.reviews.filter((v) => v.hand === hand && v.date <= date).sort(byDate).at(-1);
+    return { pid: patient.id, date, hand, protocol: protocol2, cells: {}, proposal: null, active: null, prev };
+  }
+  function manual(id) {
+    return { id, position: center(id), method: "manual", score: null, edge: false };
+  }
+  function confirmSite(exam2, id, now = (/* @__PURE__ */ new Date()).toISOString()) {
+    const proposal = exam2.proposal;
+    if (!proposal || exam2.cells[id] || exam2.active) return false;
+    const corrected = proposal.id !== id;
+    exam2.active = {
+      id,
+      method: proposal.method,
+      position: corrected ? center(id) : proposal.position,
+      score: proposal.score,
+      confirmedAt: now,
+      corrected,
+      flags: proposal.edge && !corrected ? ["location"] : []
+    };
+    exam2.proposal = null;
+    return true;
+  }
+  function recordResponse(exam2, response, flags2, now = (/* @__PURE__ */ new Date()).toISOString()) {
+    if (!exam2.active || !RESPONSES[exam2.protocol.mode].includes(response)) return false;
+    const { id, ...point } = exam2.active;
+    exam2.cells[id] = { ...point, response, flags: flags2, recordedAt: now };
+    exam2.active = null;
+    return true;
+  }
+  function finishReview(patient, exam2, source = "session", createdAt = (/* @__PURE__ */ new Date()).toISOString()) {
+    if (patient.id !== exam2.pid || exam2.active || exam2.proposal || !Object.keys(exam2.cells).length)
+      return false;
+    const { date, hand, protocol: protocol2, cells } = exam2;
+    const visit = { id: uid(), date, hand, protocol: protocol2, cells, createdAt, source };
+    patient.reviews.push(visit);
+    patient.reviews.sort(byDate);
+    return visit;
+  }
+
+  // src/demo.js
+  var quick = {
+    mode: "quick",
+    stimulus: "cotton",
+    ref: "opposite",
+    mark: null,
+    grams: null,
+    version: "palmar-1"
+  };
+  function fixture(patient, date, hand, entries) {
+    const exam2 = createExam(patient, { date, hand, protocol: { ...quick } });
+    const time = date + "T09:00:00.000Z";
+    for (const [id, response, flags2 = []] of entries) {
+      exam2.proposal = manual(id);
+      confirmSite(exam2, id, time);
+      recordResponse(exam2, response, flags2, time);
+    }
+    const v = finishReview(patient, exam2, "fixture", time);
+    v.id = patient.id + date.replaceAll("-", "");
+  }
+  function demo() {
+    const p = {
+      id: "pseed01",
+      code: "DEMO-001",
+      nerve: "median",
+      level: "wrist",
+      repair: "repair",
+      next: "",
+      reviews: []
+    };
+    const q = {
+      ...p,
+      id: "pseed02",
+      code: "DEMO-002",
+      nerve: "ulnar",
+      repair: "injury",
+      reviews: []
+    };
+    fixture(p, "2026-10-12", "R", [
+      ["index_pad_r", "absent"],
+      ["index_pad_u", "reduced"],
+      ["middle_pad_r", "reduced"],
+      ["thumb_pad_r", "similar"],
+      ["ring_pad_r", "similar"],
+      ["palm_r", "absent"],
+      ["thenar", "similar"]
+    ]);
+    fixture(p, "2026-11-16", "R", [
+      ["index_pad_r", "reduced"],
+      ["index_pad_u", "reduced"],
+      ["middle_pad_r", "similar"],
+      ["thumb_pad_r", "similar"],
+      ["ring_pad_r", "reduced", ["uncertain"]],
+      ["palm_r", "absent"],
+      ["index_mid", "absent"],
+      ["thenar", "similar"]
+    ]);
+    fixture(q, "2026-11-02", "L", [
+      ["little_pad_r", "absent"],
+      ["little_pad_u", "reduced"],
+      ["ring_pad_u", "similar"],
+      ["hypo", "reduced", ["pain"]]
+    ]);
+    return [p, q];
   }
 
   // src/tracking.js
-  function locateHand(hands, width, height) {
-    let largest = hands[0], span = -1;
-    for (const hand of hands) {
-      const size = Math.hypot(hand[5].x - hand[17].x, hand[5].y - hand[17].y);
-      if (size > span) {
-        span = size;
-        largest = hand;
-      }
-    }
-    const points = largest.map((p) => ({ x: p.x * width, y: p.y * height }));
-    return { map: atlas(points), tip: points[8] };
-  }
-  function nearestCell(map, tip) {
-    let nearest = null, distance = 1e9;
-    for (const { id } of CELLS) {
-      const point = map[id];
-      const d = Math.hypot(point.x - tip.x, point.y - tip.y);
-      if (d < distance) {
-        distance = d;
-        nearest = id;
-      }
-    }
-    return distance < map.fw * 0.8 ? nearest : null;
-  }
   var DWELL_MS = 2e3;
-  function updateHold(state, cell, now) {
-    if (cell && cell !== state.hold) {
-      state.hold = cell;
-      state.t0 = now;
-      state.fired = null;
-    } else if (cell && state.fired !== cell && now - state.t0 >= DWELL_MS) {
-      state.fired = cell;
-      return true;
+  var MAX_GAP = 350;
+  var palm = [0, 5, 9, 13, 17];
+  function describe(points, category) {
+    if (points?.length !== 21 || !points.every((p) => Number.isFinite(p.x) && Number.isFinite(p.y)))
+      return null;
+    const axes = frame(points);
+    if (!axes || axes.width < 40 || !Number.isFinite(category?.score) || category.score < 0.8)
+      return null;
+    const shape = points.map(axes.project);
+    if (![8, 12, 16, 20].every((i) => shape[i].y > shape[i - 2].y + 0.16)) return null;
+    const map = localMap(points);
+    if (!map) return null;
+    return { points, shape, axes, map, label: category.categoryName, score: category.score };
+  }
+  function cost(anchor, hand) {
+    if (!hand || anchor.label !== hand.label || anchor.axes.side !== hand.axes.side) return Infinity;
+    const scale = Math.abs(hand.axes.width / anchor.axes.width - 1);
+    const shift = Math.max(...palm.map((i) => distance(anchor.points[i], hand.points[i]))) / anchor.axes.width;
+    const pose = anchor.shape.reduce((s, p, i) => s + distance(p, hand.shape[i]), 0) / 21;
+    return scale > 0.2 || shift > 0.36 || pose > 0.18 ? Infinity : scale + shift + pose;
+  }
+  function match(lock, candidates) {
+    const eligible = candidates.filter(
+      (h) => cost(lock.origin, h) < 0.64 && cost(lock.previous, h) < 0.36
+    );
+    if (eligible.length !== 1) return null;
+    const hand = eligible[0];
+    if (candidates.some((h) => h && h !== hand && cost(lock.origin, h) < 0.75)) return null;
+    lock.previous = hand;
+    return hand;
+  }
+  function dwell(state, candidate, now) {
+    if (!candidate) {
+      state.anchor = null;
+      state.fired = false;
+      return 0;
     }
-    return false;
+    if (!state.anchor || candidate.id !== state.anchor.id || now - state.last > MAX_GAP || distance(candidate.position, state.anchor.position) > 0.045) {
+      state.anchor = candidate;
+      state.start = now;
+      state.fired = false;
+    }
+    state.last = now;
+    return Math.min(1, (now - state.start) / DWELL_MS);
+  }
+  function track(lock, hands, now, blocked) {
+    const patient = match(
+      lock,
+      hands.map((h) => h.description)
+    );
+    if (!patient) return null;
+    const other = hands.find((h) => h.description !== patient);
+    const tip = other?.points?.[8];
+    const hit = tip && other.score >= 0.8 && !blocked && region(patient.map, tip);
+    const candidate = hit ? {
+      ...hit,
+      method: "finger",
+      position: patient.axes.project(tip),
+      score: Math.min(patient.score, other.score)
+    } : null;
+    const progress = dwell(lock, candidate, now);
+    let proposal = null;
+    if (progress === 1 && !lock.fired) {
+      proposal = candidate;
+      lock.fired = true;
+    }
+    return { patient, tip, progress, proposal, candidate };
   }
 
   // src/camera.js
-  function createCamera(getExam, refreshSide) {
-    const cam = { on: false, tracker: null, hold: null, t0: 0, fired: null };
-    function setStatus(m) {
-      const status = $("#cst");
-      if (status) status.textContent = m;
+  async function model() {
+    const vision = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0");
+    const files = await vision.FilesetResolver.forVisionTasks(
+      "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
+    );
+    return vision.HandLandmarker.createFromOptions(files, {
+      baseOptions: {
+        modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
+      },
+      runningMode: "VIDEO",
+      numHands: 2,
+      minHandDetectionConfidence: 0.7,
+      minTrackingConfidence: 0.7,
+      minHandPresenceConfidence: 0.7
+    });
+  }
+  function status(text) {
+    if ($("#cst")) $("#cst").textContent = text;
+  }
+  function release(stream) {
+    stream?.getTracks().forEach((t) => t.stop());
+  }
+  function createCamera(getExam, refresh2) {
+    let session = null;
+    function stop(message = "\u0648\u0636\u0639 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u064A\u062F\u0648\u064A\u0629") {
+      const s = session;
+      session = null;
+      if (s) {
+        clearTimeout(s.timeout);
+        cancelAnimationFrame(s.raf);
+        release(s.stream);
+        s.video.srcObject = null;
+        s.detector?.close?.();
+      }
+      if ($("#cam")) {
+        $("#cam").disabled = false;
+        $("#live").hidden = true;
+        $("#lock").disabled = true;
+        $("#stop").hidden = true;
+        $("#diagram").hidden = false;
+        status(message);
+      }
+      const exam2 = getExam();
+      if (exam2?.proposal?.method === "finger") {
+        exam2.proposal = null;
+        refresh2();
+      }
+    }
+    function pause(s) {
+      s.lock = null;
+      s.hands = [];
+      const exam2 = getExam();
+      if (exam2?.proposal?.method === "finger") {
+        exam2.proposal = null;
+        refresh2();
+      }
+      $("#lock").disabled = true;
+      $("#meter").value = 0;
+      status("\u062A\u0648\u0642\u0651\u0641 \u0627\u0644\u062A\u062A\u0628\u0651\u0639. \u0623\u0638\u0647\u0631 \u0627\u0644\u0643\u0641 \u0648\u062D\u062F\u0647\u0627 \u062B\u0645 \u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A.");
+    }
+    function lock() {
+      const s = session;
+      if (!s) return;
+      const first = s.hands[0]?.description;
+      if (s.hands.length !== 1 || !first || performance.now() - s.last > MAX_GAP || first.axes.side !== getExam().hand) {
+        pause(s);
+        return;
+      }
+      pause(s);
+      s.lock = { origin: first, previous: first };
+      status("\u062A\u0645 \u0627\u0644\u062A\u062B\u0628\u064A\u062A. \u0642\u0631\u0651\u0628 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0645\u0646 \u0627\u0644\u0645\u0648\u0636\u0639.");
+    }
+    function frame2(s) {
+      if (session !== s) return;
+      const { video, canvas, detector } = s;
+      const now = performance.now();
+      try {
+        if (now - s.last > MAX_GAP && s.lock) pause(s);
+        if (video.videoWidth && video.readyState >= 2 && s.time !== video.currentTime) {
+          s.time = video.currentTime;
+          s.last = now;
+          if (canvas.width !== video.videoWidth || canvas.height !== video.videoHeight) {
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+          }
+          const ctx = canvas.getContext("2d");
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const result = detector.detectForVideo(video, now);
+          s.hands = (result.landmarks || []).map((landmarks, i) => {
+            const points = landmarks.map((p) => ({ x: p.x * canvas.width, y: p.y * canvas.height }));
+            const category = (result.handedness ?? result.handednesses)?.[i]?.[0];
+            return { points, description: describe(points, category), score: category?.score };
+          });
+          const exam2 = getExam();
+          const solo = s.hands.length === 1 && s.hands[0].description?.axes.side === exam2.hand;
+          $("#lock").disabled = !solo;
+          if (!s.lock) {
+            status(
+              solo ? "\u0627\u0644\u0643\u0641 \u0638\u0627\u0647\u0631\u0629. \u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F." : "\u0623\u0638\u0647\u0631 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647\u0627 \u0648\u0627\u0644\u0623\u0635\u0627\u0628\u0639 \u0645\u0641\u0631\u0648\u062F\u0629\u060C \u062F\u0648\u0646 \u0627\u0646\u0639\u0643\u0627\u0633."
+            );
+          } else {
+            const state = track(s.lock, s.hands, now, exam2.active || exam2.proposal);
+            if (!state) {
+              pause(s);
+            } else {
+              const { patient, proposal, progress, tip, candidate } = state;
+              const dot = (p, r, color2) => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, r, 0, 2 * Math.PI);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = color2;
+                ctx.stroke();
+              };
+              for (const mark of [0, 5, 9, 13, 17]) dot(patient.points[mark], 6, "#5efcd9");
+              if (tip && candidate) dot(tip, 16, "#ffe495");
+              $("#meter").value = progress;
+              if (proposal && !exam2.cells[proposal.id]) {
+                exam2.proposal = proposal;
+                refresh2();
+              }
+              const duplicate = candidate && exam2.cells[candidate.id];
+              status(
+                exam2.active ? "\u0633\u062C\u0651\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629" : exam2.proposal ? "\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u0645\u0642\u062A\u0631\u062D \u0648\u0623\u0643\u0651\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633" : duplicate ? "\u0627\u0644\u0645\u0648\u0636\u0639 \u0645\u0633\u062C\u0651\u0644 \u0628\u0627\u0644\u0641\u0639\u0644" : candidate ? "\u062B\u0628\u0651\u062A \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646" : "\u0627\u0644\u064A\u062F \u0645\u062B\u0628\u0651\u062A\u0629. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0645\u0648\u0636\u0639 \u0648\u0627\u0636\u062D."
+              );
+            }
+          }
+        }
+        if (now - s.last > 4e3) return stop("\u062A\u0648\u0642\u0651\u0641\u062A \u0625\u0637\u0627\u0631\u0627\u062A \u0627\u0644\u0641\u064A\u062F\u064A\u0648. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.");
+        s.raf = requestAnimationFrame(() => frame2(s));
+      } catch {
+        stop("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062A\u062A\u0628\u0651\u0639. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u064A\u062F\u0648\u064A\u0629.");
+      }
     }
     async function start() {
+      if (session || !getExam()) return;
+      const s = { video: $("#vid"), canvas: $("#cv"), hands: [] };
+      session = s;
+      $("#cam").disabled = true;
+      $("#stop").hidden = false;
+      status("\u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0625\u0630\u0646 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627\u2026");
+      s.timeout = setTimeout(() => {
+        if (session === s) stop("\u0627\u0646\u062A\u0647\u062A \u0645\u0647\u0644\u0629 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627. \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0645\u062A\u0627\u062D\u0629.");
+      }, 3e4);
       try {
-        const video = $("#vid");
-        cam.stream = await navigator.mediaDevices.getUserMedia({
+        const stream = await navigator.mediaDevices.getUserMedia({
           video: { facingMode: { ideal: "environment" } },
           audio: false
         });
-        video.srcObject = cam.stream;
-        await video.play();
-        cam.on = true;
-        $("#cv").style.display = "block";
-        $("#dg").style.display = "none";
-        setStatus("Camera on. Loading hand tracking...");
-        loadTracker();
-        requestAnimationFrame(frame);
+        if (session !== s) return release(stream);
+        s.stream = stream;
+        for (const t of stream.getTracks())
+          t.addEventListener?.("ended", () => {
+            if (session === s) stop("\u0627\u0646\u062A\u0647\u0649 \u0628\u062B \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627.");
+          });
+        s.video.srcObject = stream;
+        await s.video.play();
+        if (session !== s) return;
+        status("\u062C\u0627\u0631\u064D \u062A\u062D\u0645\u064A\u0644 \u0646\u0645\u0648\u0630\u062C \u0627\u0644\u062A\u062A\u0628\u0651\u0639\u2026");
+        const detector = await model();
+        if (session !== s) return detector.close?.();
+        s.detector = detector;
+        clearTimeout(s.timeout);
+        $("#live").hidden = false;
+        $("#diagram").hidden = true;
+        $("#meter").value = 0;
+        s.last = performance.now();
+        frame2(s);
       } catch {
-        setStatus("Camera unavailable on this page. Use diagram mode and tap cells.");
+        if (session === s)
+          stop(
+            s.stream ? "\u062A\u0639\u0630\u0651\u0631 \u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0623\u0648 \u062A\u062D\u0645\u064A\u0644 \u0627\u0644\u062A\u062A\u0628\u0651\u0639. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629." : "\u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D\u0629 \u0623\u0648 \u0631\u064F\u0641\u0636 \u0627\u0644\u0625\u0630\u0646. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629."
+          );
       }
     }
-    function stop() {
-      cam.on = false;
-      if (cam.stream) cam.stream.getTracks().forEach((t) => t.stop());
-      cam.stream = null;
-      cam.hold = null;
-    }
-    async function loadTracker() {
-      if (cam.tracker) return setStatus("Tracking ready. Keep the open palm under the device.");
-      try {
-        const m = await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0"), fs = await m.FilesetResolver.forVisionTasks(
-          "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.0/wasm"
-        );
-        cam.tracker = await m.HandLandmarker.createFromOptions(fs, {
-          baseOptions: {
-            modelAssetPath: "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task"
-          },
-          runningMode: "VIDEO",
-          numHands: 2
-        });
-        setStatus("Tracking ready. Keep the open palm under the device.");
-      } catch {
-        setStatus("Tracking could not load (internet needed). Use the cell list.");
-      }
-    }
-    function drawOverlay(ctx, canvas, exam2, map) {
-      CELLS.forEach((cell) => {
-        const p = map[cell.id], previous = exam2.prev && exam2.prev.cells[cell.id], current = exam2.cells[cell.id];
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, map.fw * 0.3, 0, 7);
-        ctx.fillStyle = current ? LEVEL_COLORS[current.l] + "cc" : "rgba(255,255,255,.25)";
-        ctx.fill();
-        ctx.lineWidth = cell.id == exam2.cur ? 5 : previous ? 3 : 1.2;
-        ctx.strokeStyle = cell.id == exam2.cur ? "#e6f0fa" : previous ? LEVEL_COLORS[previous.l] : "#ffffff";
-        ctx.stroke();
-      });
-      if (exam2.cur && map[exam2.cur]) {
-        const q = map[exam2.cur];
-        ctx.font = "bold " + Math.round(canvas.width * 0.04) + "px sans-serif";
-        ctx.lineWidth = 5;
-        ctx.strokeStyle = "#050a16";
-        ctx.strokeText(CELL_BY_ID[exam2.cur].label, q.x + map.fw * 0.4, q.y - map.fw * 0.4);
-        ctx.fillStyle = "#ffb347";
-        ctx.fillText(CELL_BY_ID[exam2.cur].label, q.x + map.fw * 0.4, q.y - map.fw * 0.4);
-      }
-    }
-    function trackFrame(video, canvas, ctx, exam2) {
-      const result = cam.tracker.detectForVideo(video, performance.now());
-      const hands = result.landmarks || [];
-      if (!hands.length) return;
-      const { map, tip } = locateHand(hands, canvas.width, canvas.height);
-      drawOverlay(ctx, canvas, exam2, map);
-      const cell = nearestCell(map, tip), now = performance.now();
-      if (updateHold(cam, cell, now)) {
-        exam2.cur = cell;
-        refreshSide();
-        try {
-          navigator.vibrate && navigator.vibrate(60);
-        } catch (er) {
-        }
-        toast("Point placed: " + CELL_BY_ID[cell].label + ". Now choose the review colour.");
-      }
-      const progress = $("#pg");
-      if (progress)
-        progress.style.width = (cell && cam.hold === cell ? Math.min(1, (now - cam.t0) / DWELL_MS) * 100 : 0) + "%";
-    }
-    function frame() {
-      if (!cam.on) return;
-      const video = $("#vid"), canvas = $("#cv");
-      if (!canvas || !getExam()) return;
-      if (video.videoWidth) {
-        if (canvas.width != video.videoWidth) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-        }
-        const ctx = canvas.getContext("2d");
-        ctx.drawImage(video, 0, 0);
-        const exam2 = getExam();
-        if (cam.tracker) {
-          try {
-            trackFrame(video, canvas, ctx, exam2);
-          } catch {
-          }
-        }
-      }
-      requestAnimationFrame(frame);
-    }
-    return { start, stop };
+    return { start, lock, stop };
   }
-
-  // src/views/home.js
-  var homeView = () => {
-    const demo = {};
-    [
-      "index_pad_r",
-      "index_pad_u",
-      "middle_pad_r",
-      "middle_pad_u",
-      "thumb_pad_r",
-      "palm_r",
-      "ring_pad_r",
-      "thumb_pad_u"
-    ].forEach((k, i) => demo[k] = { l: [1, 1, 2, 1, 2, 2, 1, 0][i] });
-    ["little_pad_r", "little_pad_u", "ring_pad_u", "little_mid"].forEach((k) => demo[k] = { l: 2 });
-    return '<section class="hero"><svg class="bg" aria-hidden="true" viewBox="0 0 600 300" preserveAspectRatio="xMidYMid slice"><g stroke="#4fe3f0" fill="none" stroke-width=".8"><path d="M20 40L140 110L260 60L380 140L520 70M140 110L200 230L330 250L380 140M520 70L580 190L330 250M260 60L330 250"/></g><g fill="#ffb347"><circle cx="20" cy="40" r="3"/><circle cx="140" cy="110" r="4"/><circle cx="260" cy="60" r="3"/><circle cx="380" cy="140" r="5"/><circle cx="520" cy="70" r="3"/><circle cx="330" cy="250" r="4"/></g></svg><div class="wrap" style="position:relative"><div><h1>Where sensation returns, nerve territory by nerve territory.</h1><p>After a hand nerve repair, recovery is followed with scattered scores. Nerve Recovery Map records the examination on a standard anatomical hand atlas, so each review can be compared with the last, cell by cell, using the instruments your clinic already has.</p><div class="row"><button class="p" data-go="list">Open clinic workspace</button></div></div><div>' + handSVG(demo, null, null) + '<div class="leg" style="justify-content:center"><span><i style="background:#ff6b6b"></i>Not felt</span><span><i style="background:#ffb347"></i>Reduced</span><span><i style="background:#3ddc97"></i>Normal</span><span><i style="background:#2b4159"></i>Not examined</span></div><p class="muted" style="text-align:center">Illustration with fictional data</p></div></div></section><div class="wrap"><h2 style="margin-top:34px">Why this record matters</h2><div class="grid"><div class="tile"><b>2.6%</b>of upper-extremity trauma patients were diagnosed with a nerve injury in a large US study.<br><span>Padovano et al., Hand 2022</span></div><div class="tile"><b>88.3%</b>of 5,026 nerve lesions at a European level I trauma centre were in the upper limb.<br><span>Aman et al., J Pers Med 2022</span></div><div class="tile"><b>56 measures</b>of outcome were used across 96 studies in 28 countries, which makes visits and centres hard to compare.<br><span>Systematic review, Neurosurgery 2021</span></div></div><h2 style="margin-top:34px">How a visit works</h2><ol class="steps"><li><b>Set up.</b> Mount the device on a stand above the open palm and choose the injured nerve.</li><li><b>Locate.</b> Hold the instrument tip on a point for two seconds; the point and its area name appear.</li><li><b>Record.</b> The clinician confirms the cell and grades it: not felt, reduced or normal, with flags for uncertainty, discordance and pain.</li><li><b>Compare.</b> Each cell is marked improved, worse, no change or not comparable against the previous review.</li></ol><div class="card" id="safety"><h3>Safety and privacy</h3><p>The device documents what the clinician finds; the clinician decides. It does not measure stimulus force, diagnose, grade recovery or recommend surgery. This prototype has not been tested on patients and is not a medical device or cleared for clinical use.</p><p class="muted">Data is stored only in this browser and is never sent to a server. Hand tracking runs in the browser. Only anatomical cell levels are saved, not photographs. Browser storage can be lost, so export a backup. Use fictional or de-identified codes until your institution approves use.</p></div></div>';
-  };
 
   // src/views/clinic.js
-  var listView = (patients2, query2) => '<div class="wrap"><div class="row" style="margin:22px 0 6px"><h2 style="margin:0;flex:1">Patient files</h2><button class="p" data-go="new">New patient</button></div><div class="card"><input id="q" type="search" placeholder="Search by patient name or ID" value="' + esc(query2 || "") + '" style="margin-bottom:12px"><div id="rows">' + rowsHTML(patients2, query2) + '</div></div><div class="card noprint"><h3>Backup</h3><p class="muted">Export saves all files to this device. Import merges a backup file.</p><div class="row"><button id="exp">Export backup</button><label class="chip">Import backup<input id="imp" type="file" accept=".json" style="display:none"></label></div></div></div>';
-  function rowsHTML(patients2, query2) {
-    const L = matchingPatients(patients2, query2);
-    if (!L.length)
-      return "<p>" + (patients2.length ? "No match." : "No patients yet. Create one,.") + "</p>";
-    return "<table><tr><th>Patient</th><th>ID</th><th>Hospital</th><th>Injury</th><th>Reviews</th><th>Next review</th><th></th></tr>" + L.map((p) => {
-      const n = p.next, b = n && n < today() ? '<span class="pill late">overdue</span>' : n == today() ? '<span class="pill now">today</span>' : "";
-      return "<tr><td><b>" + esc(p.name || p.code) + "</b></td><td>" + esc(p.code) + "</td><td>" + esc(p.hosp || "-") + "</td><td>" + esc(cap(p.nerve)) + " nerve, " + esc(p.level) + "</td><td>" + p.reviews.length + "</td><td>" + esc(p.next || "-") + " " + b + '</td><td><button data-open="' + p.id + '">Open</button></td></tr>';
-    }).join("") + "</table>";
+  function rowsHTML(patients2, q) {
+    return matchingPatients(patients2, q).map(
+      (p) => `<div class="file">
+ <div><b dir="ltr">${p.code}</b><small>${nerve[p.nerve]} \xB7 ${levels[p.level]} \xB7 ${repair[p.repair]}</small></div>
+ <span>${p.reviews.length} \u0632\u064A\u0627\u0631\u0627\u062A</span><span>\u0627\u0644\u0645\u0648\u0639\u062F \u0627\u0644\u0642\u0627\u062F\u0645 <bdi>${p.next || "\u2014"}</bdi> ${p.next && p.next < today() ? "\xB7 \u0641\u0627\u062A \u0627\u0644\u0645\u0648\u0639\u062F" : ""}</span>
+ <button data-open="${p.id}">\u0641\u062A\u062D \u0627\u0644\u0645\u0644\u0641</button><button class="danger" data-delete="${p.id}">\u062D\u0630\u0641</button></div>`
+    ).join("") || "<p>\u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0644\u0641\u0627\u062A \u0645\u0637\u0627\u0628\u0642\u0629.</p>";
   }
-  var newView = () => {
-    const f = (i, l, t, v) => '<div><label for="' + i + '">' + l + '</label><input id="' + i + '" type="' + (t || "text") + '" value="' + (v || "") + '"></div>';
-    return '<div class="wrap"><h2 style="margin:22px 0 10px">New patient file</h2><div class="card"><h3>Patient and hospital</h3><div class="f">' + f("hosp", "Hospital") + f("doc", "Reviewing doctor") + f("fn", "Patient name, first") + f("mn", "Patient name, middle") + f("ln", "Patient name, family") + f("c", "Patient ID (medical record number)") + f("by", "Birth year", "number") + '</div><h3 style="margin-top:14px">Injury and dates</h3><div class="f"><div><label for="n">Injured nerve</label><select id="n"><option value="median">Median</option><option value="ulnar">Ulnar</option></select></div><div><label for="lv">Level of injury</label><select id="lv"><option>Wrist</option><option>Forearm</option><option>Distal forearm</option><option>Palm</option></select></div><div><label for="in">Injury type</label><select id="in"><option>Transection</option><option>Crush or avulsion</option><option>Other</option></select></div><div><label for="rp">Repair</label><select id="rp"><option>Primary suture</option><option>Nerve graft</option><option>Nerve transfer</option><option>Other</option></select></div>' + f("cd", "Complaint or injury date", "date") + f("sd", "Surgery date", "date") + f("nx", "Next review", "date") + '</div><div class="row" style="margin-top:14px"><button class="p" id="savep">Save file</button><button data-go="list">Cancel</button></div></div></div>';
-  };
+  function listView(patients2, q) {
+    return `<div class="heading"><h1>\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629</h1><button class="primary" data-go="new">\uFF0B \u0645\u0644\u0641 \u062C\u062F\u064A\u062F</button></div>
+ <section class="card"><label>\u0627\u0644\u0628\u062D\u062B \u0628\u0627\u0644\u0631\u0645\u0632<input id="q" type="search" autocomplete="off" placeholder="DEMO-001" value="${esc(q)}"></label><div id="rows">${rowsHTML(patients2, q)}</div></section>
+ <section class="card"><h2>\u0627\u0644\u0646\u0633\u062E \u0627\u0644\u0627\u062D\u062A\u064A\u0627\u0637\u064A</h2><p>\u0628\u064A\u0627\u0646\u0627\u062A \u0645\u0635\u0637\u0646\u0639\u0629 \u0641\u0642\u0637\u060C \u062F\u0648\u0646 \u062A\u0634\u0641\u064A\u0631. \u0644\u0627 \u062A\u064F\u0631\u0633\u0644 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0625\u0644\u0649 \u062E\u0627\u062F\u0645. \u064A\u064F\u0642\u0628\u0644 \u0625\u0635\u062F\u0627\u0631 \u0627\u0644\u0639\u0631\u0636 \u0627\u0644\u062B\u0627\u0644\u062B \u0641\u0642\u0637\u060C \u0648\u062A\u064F\u0631\u0641\u0636 \u0627\u0644\u062A\u0639\u0627\u0631\u0636\u0627\u062A \u062F\u0648\u0646 \u0627\u0633\u062A\u0628\u062F\u0627\u0644 \u0623\u064A \u0645\u0644\u0641.</p>
+ <div class="actions"><button id="exp">\u062A\u0635\u062F\u064A\u0631 JSON</button><button id="import">\u0627\u0633\u062A\u064A\u0631\u0627\u062F JSON</button><input type="file" id="imp" accept=".json" hidden><button id="seed">\u0625\u0636\u0627\u0641\u0629 \u0623\u0645\u062B\u0644\u0629 \u0627\u0644\u0639\u0631\u0636</button></div></section>`;
+  }
+  function newView(patients2) {
+    let number = 1;
+    while (patients2.some((p) => p.code === "DEMO-" + String(number).padStart(3, "0"))) number++;
+    return `<form id="newFile" class="card prose"><h1>\u0645\u0644\u0641 \u062A\u062C\u0631\u064A\u0628\u064A \u062C\u062F\u064A\u062F</h1>
+ <p>\u0627\u0633\u062A\u062E\u062F\u0645 \u0631\u0645\u0632 \u0627\u0644\u0639\u0631\u0636 \u0641\u0642\u0637. \u0644\u0627 \u062A\u062F\u062E\u0644 \u0631\u0642\u0645 \u0645\u0644\u0641 \u0637\u0628\u064A \u0623\u0648 \u0623\u064A \u0628\u064A\u0627\u0646\u0627\u062A \u062D\u0642\u064A\u0642\u064A\u0629.</p>
+ <div class="fields">
+ <label>\u0631\u0645\u0632 \u062A\u062C\u0631\u064A\u0628\u064A<input required dir="ltr" id="code" pattern="DEMO-[0-9]{3,5}" maxlength="10" value="DEMO-${String(number).padStart(3, "0")}"></label>
+ <label>\u0627\u0644\u0639\u0635\u0628<select id="nerve">${options({ median: nerve.median, ulnar: nerve.ulnar })}</select></label>
+ <label>\u0627\u0644\u0645\u0633\u062A\u0648\u0649<select id="level">${options(levels)}</select></label>
+ <label>\u0627\u0644\u0633\u064A\u0627\u0642<select id="repair">${options(repair)}</select></label>
+ <label>\u0627\u0644\u0645\u0648\u0639\u062F \u0627\u0644\u0642\u0627\u062F\u0645 \xB7 \u0627\u062E\u062A\u064A\u0627\u0631\u064A<input id="next" type="date" min="2000-01-01" max="2099-12-31"></label></div>
+ <button class="primary">\u062D\u0641\u0638 \u0627\u0644\u0645\u0644\u0641</button> <button type="button" data-go="list">\u0625\u0644\u063A\u0627\u0621</button></form>`;
+  }
+  function setupView(p) {
+    return `<form id="setup" class="card prose">
+ <div class="eyebrow">${p.code} \xB7 NEW VISIT</div><h1>\u0632\u064A\u0627\u0631\u0629 \u062C\u062F\u064A\u062F\u0629</h1>
+ <div class="fields">
+ <label>\u062A\u0627\u0631\u064A\u062E \u0627\u0644\u0632\u064A\u0627\u0631\u0629<input id="date" type="date" required min="2000-01-01" max="2099-12-31" value="${today()}"></label>
+ <label>\u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F<select id="hand">${options({ R: "\u0627\u0644\u064A\u0645\u0646\u0649 \xB7 Right", L: "\u0627\u0644\u064A\u0633\u0631\u0649 \xB7 Left" }, p.reviews.at(-1)?.hand)}</select></label>
+ <label>\u0637\u0631\u064A\u0642\u0629 \u0627\u0644\u062A\u0648\u062B\u064A\u0642<select id="mode"><option value="quick">\u0648\u0635\u0641 \u0630\u0627\u062A\u064A \xB7 Quick</option><option value="swm">\u062E\u064A\u0637 \u0645\u0639\u0627\u064A\u0631 \xB7 SWM</option></select></label>
+ <label>\u0627\u0644\u0645\u0631\u062C\u0639<select id="ref">${options(refs)}</select></label>
+ <label id="quick">\u0627\u0644\u0645\u062D\u0641\u0651\u0632<select id="stimulus"><option value="cotton">\u0642\u0637\u0646 \xB7 Cotton</option><option value="touch">\u0644\u0645\u0633 \u062E\u0641\u064A\u0641 \xB7 Light touch</option></select></label>
+ </div>
+ <fieldset id="swm" disabled hidden><legend>Semmes-Weinstein</legend>
+ <p>\u0627\u0646\u0633\u062E \u0627\u0644\u0642\u064A\u0645 \u0627\u0644\u0627\u0633\u0645\u064A\u0629 \u0644\u0644\u062E\u064A\u0637 \u0627\u0644\u0645\u0639\u0627\u064A\u0631 \u0641\u064A \u0627\u0644\u0633\u064A\u0646\u0627\u0631\u064A\u0648 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A. \u0644\u0627 \u062A\u0642\u064A\u0633 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u0642\u0648\u0629\u060C \u0648\u0644\u0627 \u0646\u062D\u0633\u0628 \u0639\u062A\u0628\u0629 \u0627\u0644\u0625\u062D\u0633\u0627\u0633.</p>
+ <div class="fields"><label>\u0631\u0645\u0632 \u0627\u0644\u062E\u064A\u0637<input required id="mark" dir="ltr" pattern="[0-9][.][0-9]{2}" placeholder="0.00"></label>
+ <label>\u0627\u0644\u0642\u0648\u0629 \u0627\u0644\u0627\u0633\u0645\u064A\u0629 (g)<input required id="grams" type="number" min="0.0001" max="1000" step="any" dir="ltr"></label></div></fieldset>
+ <p class="note">\u064A\u064F\u0637\u0628\u0651\u0642 \u0627\u0644\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0639\u0644\u0649 \u062C\u0645\u064A\u0639 \u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0632\u064A\u0627\u0631\u0629. \u0644\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u062E\u064A\u0637 \u0623\u0648 \u0627\u0644\u0645\u062D\u0641\u0651\u0632\u060C \u0627\u0628\u062F\u0623 \u0632\u064A\u0627\u0631\u0629 \u0645\u0646\u0641\u0635\u0644\u0629. \u0627\u062E\u062A\u0631 \u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0648\u0627\u0644\u064A\u062F \u0628\u062F\u0642\u0629.</p>
+ <button class="primary">\u0628\u062F\u0621 \u0627\u0644\u0641\u062D\u0635 \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A</button> <button type="button" data-go="report">\u0625\u0644\u063A\u0627\u0621</button>
+ </form>`;
+  }
 
   // src/comparison.js
-  function compareCell(current, previous) {
-    if (!current || !previous) return "nc";
-    if (current.f?.d || previous.f?.d) return "flag";
-    if (current.l > previous.l) return "imp";
-    if (current.l < previous.l) return "wor";
-    return "same";
+  function compatible(a, b) {
+    return !!a && !!b && a.hand === b.hand && ["version", "mode", "stimulus", "ref", "mark", "grams"].every(
+      (k) => a.protocol[k] === b.protocol[k]
+    );
   }
-  function changeMap(current, previous) {
-    const changes = {};
-    if (!previous) return changes;
-    for (const { id } of CELLS) {
-      const now = current.cells[id], then = previous.cells[id];
-      if (!now && !then) continue;
-      const result = compareCell(now, then);
-      changes[id] = result === "flag" ? "nc" : result;
-    }
-    return changes;
+  function compareCell(now, then) {
+    if (!now || !then) return "missing";
+    if ([now, then].some((r) => r.response === "untested")) return "untested";
+    if ([now, then].some(
+      (r) => r.flags.some((f) => ["discordant", "uncertain", "misreferral", "location"].includes(f))
+    ))
+      return "uncertain";
+    if (distance(now.position, then.position) > 0.09) return "location";
+    return now.response === then.response ? "same" : "different";
   }
-  function territoryStats(current, previous) {
-    const result = {};
-    for (const territory2 of ["median", "ulnar"]) {
-      const totals = {
-        ex: 0,
-        n: [0, 0, 0],
-        nf: null,
-        imp: 0,
-        wor: 0,
-        same: 0,
-        flag: 0,
-        nc: 0,
-        auto: 0,
-        autoNF: 0,
-        pnf: null
+  function compareVisits(current2, previous) {
+    const ok = compatible(current2, previous);
+    const rows = CELLS.filter((c) => current2.cells[c.id] || previous?.cells[c.id]).map((cell) => {
+      const now = current2.cells[cell.id], then = previous?.cells[cell.id];
+      const status2 = !previous ? "single" : !ok ? "protocol" : compareCell(now, then);
+      return { cell, now, then, status: status2, matched: ["same", "different"].includes(status2) };
+    });
+    const matched = rows.filter((row) => row.matched);
+    const stats = {};
+    for (const territory2 of ["median", "ulnar", "mixed"]) {
+      const sites = matched.filter((r) => r.cell.t === territory2);
+      const count = (key) => sites.filter((r) => r[key].response === "absent").length;
+      stats[territory2] = {
+        n: sites.length,
+        previous: sites.length ? count("then") : null,
+        current: sites.length ? count("now") : null
       };
-      let previousCount = 0, previousNotFelt = 0;
-      for (const cell of CELLS) {
-        if (cell.t !== territory2) continue;
-        const now = current.cells[cell.id];
-        const then = previous && previous.cells[cell.id];
-        if (now) {
-          totals.ex++;
-          totals.n[now.l]++;
-          if (cell.z === "autonomous") {
-            totals.auto++;
-            if (now.l == 0) totals.autoNF++;
-          }
-        }
-        if (then) {
-          previousCount++;
-          if (then.l == 0) previousNotFelt++;
-        }
-        if (previous && (now || then)) totals[compareCell(now, then)]++;
-      }
-      if (totals.ex) totals.nf = totals.n[0] / totals.ex;
-      if (previousCount) totals.pnf = previousNotFelt / previousCount;
-      result[territory2] = totals;
     }
-    return result;
+    return { rows, matched: matched.length, stats, compatible: ok };
+  }
+
+  // src/views/hand.js
+  var outline = "M114 340 Q116 309 100 291 Q76 272 63 246 L32 197 C22 176 44 162 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340";
+  var creases = "M91 130l23 -3M96 160l23 -3M141 104h24M141 138h23M185 114l24 3M180 147l23 3M235 151l19 7M227 176l16 6M45 222l23 -14M92 230Q153 246 137 301M117 215Q175 202 220 233M136 231Q192 223 206 252M119 319Q154 311 192 320";
+  function handSVG(cells = {}, changes, selected, side = "L", interactive = false) {
+    const map = localMap(SCHEMATIC);
+    const flip = side === "R";
+    const dots = CELLS.map(({ id, label: en }) => {
+      const p = map[id], value = cells[id]?.response;
+      const text = label(id) + " \xB7 " + en + (value ? " \xB7 " + responses[value] : "");
+      const role = interactive ? 'role="button" tabindex="0"' : 'role="img"';
+      return `<g data-cell="${id}" ${role} aria-label="${text}" transform="translate(${flip ? 300 - p.x : p.x} ${p.y})">
+ <title>${text}</title>
+ ${selected === id ? '<circle r="11" fill="none" stroke="#11529d" stroke-width="2"/>' : ""}
+ <circle r="7" fill="${color[value] || "#fff"}" stroke="${value ? "#fff" : "#789ba6"}" stroke-width="1.3"/>
+ <text y="3.6" text-anchor="middle" fill="${value ? "#fff" : "#567987"}" font-size="11" font-family="Arial" font-weight="bold">${symbols[value] || "\xB7"}</text></g>`;
+    }).join("");
+    return `<svg class="hand" viewBox="8 37 284 315" aria-label="\u0623\u0637\u0644\u0633 \u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F" dir="ltr">
+ <g transform="${flip ? "translate(300 0) scale(-1 1)" : ""}">
+ <path d="${outline}" fill="#def0ef" stroke="#6c99a0" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M114 337Q129 300 106 275L48 201M195 338Q193 301 211 272L231 214" fill="none" stroke="#c8e6e4" stroke-width="9"/>
+ <path d="${creases}" stroke="#9bbfc1" fill="none" stroke-linecap="round" stroke-width="1.3"/>
+ </g>${dots}</svg>`;
+  }
+  function legend(mode) {
+    return '<div class="legend">' + RESPONSES[mode].map(
+      (r) => `<span class="value"><i style="background:${color[r]}">${symbols[r]}</i>${responses[r]}</span>`
+    ).join("") + "</div>";
   }
 
   // src/views/report.js
-  var percentage = (v) => v == null ? "n/a" : Math.round(v * 100) + "%";
-  var pointDifference = (a, b) => a == null || b == null ? "n/a" : ((a - b) * 100 > 0 ? "+" : "") + Math.round((a - b) * 100) + " pts";
-  var labels = {
-    nc: "Not comparable",
-    flag: "Discordant, check",
-    imp: "Improved",
-    wor: "Worse",
-    same: "No change"
+  var statusText = {
+    missing: "\u063A\u064A\u0631 \u0645\u0634\u062A\u0631\u0643",
+    uncertain: "\u063A\u064A\u0631 \u0645\u0624\u0643\u062F",
+    location: "\u062A\u0628\u0627\u0639\u062F \u0627\u0644\u0645\u0648\u0636\u0639",
+    untested: "\u063A\u064A\u0631 \u0645\u0641\u062D\u0648\u0635",
+    protocol: "\u063A\u064A\u0631 \u0645\u062A\u0648\u0627\u0641\u0642",
+    same: "\u0645\u062A\u0637\u0627\u0628\u0642",
+    different: "\u0645\u062E\u062A\u0644\u0641",
+    single: "\u2014"
   };
-  function cellTable(last, prev) {
-    const rows = CELLS.filter((c) => last.cells[c.id] || prev.cells[c.id]).map((c) => {
-      const x = last.cells[c.id], y = prev.cells[c.id];
-      const result = compareCell(x, y);
-      const res = labels[result], cls = result === "flag" ? "nc" : result;
-      return "<tr><td>" + esc(c.label) + "</td><td>" + (y ? LEVEL_NAMES[y.l] : "-") + "</td><td>" + (x ? LEVEL_NAMES[x.l] : "-") + '</td><td><span class="pill" style="color:' + CHANGE_COLORS[cls] + ";border-color:" + CHANGE_COLORS[cls] + '">' + res + "</span></td></tr>";
-    }).join("");
-    return '<div class="card"><h3>Cell by cell: ' + esc(prev.date) + " to " + esc(last.date) + "</h3><table><tr><th>Cell</th><th>Previous</th><th>Now</th><th>Change</th></tr>" + rows + "</table></div>";
+  function visitName(v, p) {
+    return `${v.date} \xB7 ${handName(v.hand)} \xB7 #${p.reviews.indexOf(v) + 1}`;
   }
-  function patientView(p) {
-    const { sorted: reviews, last, previous: prev, baseline: base, same } = reviewHistory(p.reviews);
-    let h = '<div class="wrap"><div class="row noprint" style="margin:20px 0 4px"><button data-go="list">Back</button><span style="flex:1"></span><button id="prt">Print report</button><button class="d" id="delp">Delete file</button></div><div class="card"><h2 style="margin:0">' + esc(p.name || p.code) + '</h2><div class="muted">ID ' + esc(p.code) + " &middot; " + esc(p.hosp || "-") + " &middot; reviewing doctor: " + esc(p.doc || "-") + (p.complaint ? " &middot; complaint date " + esc(p.complaint) : "") + '</div><div class="muted">' + esc(cap(p.nerve)) + " nerve, " + esc(p.level) + " &middot; " + esc(p.injury) + " &middot; " + esc(p.repair) + " &middot; surgery " + esc(p.surgery || "-") + (p.by ? " &middot; born " + esc(p.by) : "") + " &middot; next review " + esc(p.next || "-") + "</div></div>";
-    h += '<div class="card noprint"><h3>New review</h3><div class="f"><div><label for="rd">Date</label><input id="rd" type="date" value="' + today() + '"></div><div><label for="rh">Hand</label><select id="rh"><option value="R">Right</option><option value="L">Left</option></select></div><div><label for="rs">Instrument</label><select id="rs"><option>Monofilament set (calibrated)</option><option>Single monofilament</option><option>Cotton wisp</option><option>Other</option></select></div><div><label for="rf">Reference site</label><select id="rf"><option>Unaffected hand</option><option>Unaffected area (forearm)</option></select></div></div><div class="row" style="margin-top:12px"><button class="p" id="startx">Start guided exam</button></div></div>';
-    if (!last)
-      return h + '<div class="card"><p>No reviews yet. Start the first exam to create the baseline.</p></div></div>';
-    const stats = territoryStats(last, prev), baselineStats = base && base !== prev ? territoryStats(last, base) : null, changes = changeMap(last, prev);
-    h += '<div class="card"><h3>Review of ' + esc(last.date) + ", " + (last.hand == "R" ? "right" : "left") + ' hand</h3><div class="exam"><div>' + handSVG(last.cells, changes, null) + '<div class="leg" style="justify-content:center"><span><i style="background:#ff6b6b"></i>Not felt</span><span><i style="background:#ffb347"></i>Reduced</span><span><i style="background:#3ddc97"></i>Normal</span></div>' + (prev ? '<div class="leg" style="justify-content:center;margin-top:6px"><span style="color:#3ddc97">green outline: improved</span><span style="color:#ff6b6b">red outline: worse</span><span>grey: same or not comparable</span></div>' : "") + "</div><div>";
-    ["median", "ulnar"].forEach((t) => {
-      const totals = stats[t];
-      if (!totals.ex) return;
-      h += "<h3>" + cap(t) + ' territory</h3><div class="bar">' + totals.n.map(
-        (v, i) => '<span style="width:' + v / totals.ex * 100 + "%;background:" + LEVEL_COLORS[i] + '"></span>'
-      ).join("") + '</div><p class="muted">' + totals.ex + " cells examined: " + totals.n[0] + " not felt, " + totals.n[1] + " reduced, " + totals.n[2] + " normal. Not-felt share " + percentage(totals.nf) + "." + (totals.auto ? " Autonomous cells not felt: " + totals.autoNF + " of " + totals.auto + "." : "") + "</p>";
-      if (prev)
-        h += '<p class="muted">Since ' + esc(prev.date) + ": <b>" + totals.imp + " improved</b>, " + totals.wor + " worse, " + totals.same + " same; " + totals.nc + " not comparable" + (totals.flag ? ", " + totals.flag + " discordant" : "") + ". Not-felt share " + pointDifference(totals.nf, totals.pnf) + ".</p>";
-      if (baselineStats)
-        h += '<p class="muted">Since baseline (' + esc(base.date) + "): not-felt share " + pointDifference(totals.nf, baselineStats[t].pnf) + ".</p>";
-    });
-    const w = [];
-    if (prev && prev.stim != last.stim) w.push("different instrument");
-    if (prev && prev.ref != last.ref) w.push("different reference site");
-    h += (w.length ? '<p style="color:#ffb347">Comparison warning: ' + w.join(", ") + ".</p>" : "") + '<p class="muted">Showing change, not a grade. Interpretation and decisions stay with the clinician.</p></div></div></div>';
-    if (prev) h += cellTable(last, prev);
-    if (same.length > 1) h += trendChart(same);
-    h += '<div class="card"><h3>All reviews</h3><table><tr><th>Date</th><th>Hand</th><th>Instrument</th><th>Reference</th><th>Cells</th></tr>' + reviews.map(
-      (r) => "<tr><td>" + esc(r.date) + "</td><td>" + r.hand + "</td><td>" + esc(r.stim) + "</td><td>" + esc(r.ref) + "</td><td>" + Object.keys(r.cells).length + "</td></tr>"
-    ).join("") + "</table></div></div>";
-    return h;
+  function mapCard(v, title) {
+    return `<section class="card mapcard">
+ <div class="bar"><div><h2>${title}</h2><small>\u0631\u0627\u062D\u0629 \u0627\u0644\u064A\u062F ${handName(v.hand)} \xB7 Palmar</small></div><bdi class="tag">${v.date}</bdi></div>
+ <div class="gridmap">${handSVG(v.cells, null, null, v.hand)}<span class="orientation">${v.hand} \xB7 PALMAR</span></div>
+ ${legend(v.protocol.mode)}
+ <p class="muted">\u0623\u0637\u0644\u0633 \u0645\u0631\u062C\u0639\u064A \u062A\u0642\u0631\u064A\u0628\u064A \xB7 \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0631\u0645\u0648\u0632 \u0639\u0631\u0636 \u0648\u0644\u064A\u0633\u062A \u0645\u0642\u064A\u0627\u0633\u064B\u0627 \u0645\u0639\u062A\u0645\u062F\u064B\u0627</p>
+ </section>`;
   }
-  function trendChart(same) {
-    const X = (i) => 30 + i * (280 / (same.length - 1)), Y = (v) => 110 - (v || 0) * 90, series = ["median", "ulnar"].map((t) => same.map((r) => territoryStats(r, null)[t].nf));
-    return '<div class="card"><h3>Not-felt share over time</h3><svg viewBox="0 0 340 140" style="width:100%;max-width:520px"><line x1="30" y1="110" x2="320" y2="110" stroke="#1d3350"/><line x1="30" y1="20" x2="30" y2="110" stroke="#1d3350"/><text x="4" y="24" font-size="10" fill="#8ea6bf">100%</text><text x="10" y="112" font-size="10" fill="#8ea6bf">0%</text>' + ["#4fe3f0", "#ffb347"].map(
-      (c, k) => '<polyline fill="none" stroke="' + c + '" stroke-width="2" points="' + series[k].map((v, i) => X(i) + "," + Y(v)).join(" ") + '"/>' + series[k].map((v, i) => '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="3" fill="' + c + '"/>').join("")
-    ).join("") + '</svg><div class="leg"><span><i style="background:#4fe3f0"></i>Median</span><span><i style="background:#ffb347"></i>Ulnar</span><span>' + same.map((r) => esc(r.date)).join(" / ") + "</span></div></div>";
+  function siteTable(comparison, previous) {
+    const { rows, matched, stats } = comparison;
+    return `<section class="card results"><div class="bar"><h2>${previous ? "\u0645\u0642\u0627\u0631\u0646\u0629 \u0627\u0644\u0645\u0648\u0627\u0636\u0639" : "\u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0645\u0633\u062C\u0651\u0644\u0629"}</h2>
+ <span class="tag">${previous ? matched + " \u0645\u0646 " + rows.length + " \u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629" : rows.length + " \u0645\u0648\u0627\u0636\u0639"}</span></div>
+ ${previous && !comparison.compatible ? '<p class="warning">\u0627\u0644\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0623\u0648 \u0627\u0644\u0645\u062D\u0641\u0651\u0632 \u0623\u0648 \u0627\u0644\u0645\u0631\u062C\u0639 \u0645\u062E\u062A\u0644\u0641. \u0644\u0627 \u062A\u0648\u062C\u062F \u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u062A\u0648\u0627\u0641\u0642\u0629.</p>' : ""}
+ <div class="scroll"><table><thead><tr><th>\u0627\u0644\u0645\u0646\u0637\u0642\u0629</th>${previous ? "<th>\u0627\u0644\u0633\u0627\u0628\u0642\u0629</th>" : ""}<th>\u0627\u0644\u062D\u0627\u0644\u064A\u0629</th>${previous ? "<th>\u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629</th>" : ""}</tr></thead>
+ <tbody>${rows.map(
+      ({
+        cell,
+        now,
+        then,
+        status: status2
+      }) => `<tr><td><strong>${label(cell.id)}</strong><small dir="ltr">${cell.label}</small></td>
+ ${previous ? "<td>" + reading(then) + "</td>" : ""}<td>${reading(now)}</td>
+ ${previous ? `<td><span class="badge ${status2}">${statusText[status2]}</span></td>` : ""}</tr>`
+    ).join("")}</tbody></table></div>
+ ${previous && matched ? `<details><summary>\u0639\u062F\u0645 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0641\u064A \u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0645\u062A\u0637\u0627\u0628\u0642\u0629 \u0641\u0642\u0637</summary>${Object.entries(stats).filter(([, s]) => s.n).map(
+      ([t, s]) => `<p>${nerve[t]} \xB7 \u0627\u0644\u0633\u0627\u0628\u0642\u0629 ${s.previous} \u0645\u0646 ${s.n}\u060C \u0627\u0644\u062D\u0627\u0644\u064A\u0629 ${s.current} \u0645\u0646 ${s.n}</p>`
+    ).join("")}</details>` : ""}
+ <p class="muted">\u062A\u064F\u0633\u062A\u0628\u0639\u062F \u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0646\u0627\u0642\u0635\u0629 \u0648\u063A\u064A\u0631 \u0627\u0644\u0645\u0624\u0643\u062F\u0629 \u0648\u0627\u0644\u0645\u062A\u0628\u0627\u0639\u062F\u0629 \u0648\u0627\u0644\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644\u0627\u062A \u0627\u0644\u0645\u062E\u062A\u0644\u0641\u0629. \u0627\u0644\u0627\u062E\u062A\u0644\u0627\u0641 \u0648\u0635\u0641 \u0644\u0644\u0625\u062C\u0627\u0628\u0627\u062A \u0641\u0642\u0637\u060C \u0648\u0644\u0627 \u064A\u062B\u0628\u062A \u062A\u062D\u0633\u0646\u064B\u0627 \u0623\u0648 \u062A\u0631\u0627\u062C\u0639\u064B\u0627 \u0633\u0631\u064A\u0631\u064A\u064B\u0627.</p></section>`;
+  }
+  function patientView(p, visitId2, compareId2) {
+    const { sorted, last, same, previous } = reviewHistory(p.reviews, visitId2);
+    const earlier = same.slice(0, -1);
+    const prior = earlier.find((v) => v.id === compareId2) || previous;
+    const selectVisits = (items) => Object.fromEntries(
+      items.slice().reverse().map((v) => [v.id, visitName(v, p)])
+    );
+    return `<div class="heading"><div><div class="eyebrow">SENSORY MAP</div><h1>\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0625\u062D\u0633\u0627\u0633</h1></div>
+ <div class="actions noprint"><button data-go="list">\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0645\u0644\u0641</button>${last ? '<button id="print">\u062A\u0635\u062F\u064A\u0631 \u062A\u0642\u0631\u064A\u0631 PDF</button>' : ""}<button class="primary" data-go="setup">\uFF0B \u0632\u064A\u0627\u0631\u0629 \u062C\u062F\u064A\u062F\u0629</button></div></div>
+ <section class="card patient">
+ <div class="person"><span class="avatar">${p.code.slice(-2)}</span><div><b dir="ltr">${p.code}</b><small>${repair[p.repair]} \xB7 ${levels[p.level]} \xB7 ${nerve[p.nerve]}</small></div></div>
+ ${last ? `<label class="noprint">\u0627\u0644\u0632\u064A\u0627\u0631\u0629 \u0627\u0644\u062D\u0627\u0644\u064A\u0629<select id="current">${options(selectVisits(sorted), last.id)}</select></label>
+ ${prior ? `<label class="noprint">\u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u0645\u0639<select id="prior">${options(selectVisits(earlier), prior.id)}</select></label>` : ""}
+ <div class="context"><small>\u0627\u0644\u0645\u062D\u0641\u0651\u0632 \u0648\u0627\u0644\u0645\u0631\u062C\u0639</small>${protocolName(last.protocol)}</div>` : ""}</section>
+ ${!last ? '<section class="card empty"><h2>\u0644\u0645 \u062A\u064F\u0633\u062C\u0651\u0644 \u0632\u064A\u0627\u0631\u0629 \u0628\u0639\u062F</h2><p>\u0627\u0628\u062F\u0623 \u0632\u064A\u0627\u0631\u0629 \u062C\u062F\u064A\u062F\u0629 \u0644\u0625\u0646\u0634\u0627\u0621 \u0623\u0648\u0644 \u062E\u0631\u064A\u0637\u0629 \u0644\u0647\u0630\u0627 \u0627\u0644\u0645\u0644\u0641.</p></section>' : `
+ <div class="workspace"><div>${mapCard(last, "\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0632\u064A\u0627\u0631\u0629")}
+ ${prior ? `<details class="card"><summary>\u0639\u0631\u0636 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629 \xB7 <bdi>${prior.date}</bdi></summary><p>${protocolName(prior.protocol)}</p>${mapCard(prior, "\u0627\u0644\u0632\u064A\u0627\u0631\u0629 \u0627\u0644\u0633\u0627\u0628\u0642\u0629")}</details>` : ""}</div>
+ <div>${siteTable(compareVisits(last, prior), prior)}</div></div>
+ <section class="card metadata"><h2>\u0633\u062C\u0644\u0651 \u0627\u0644\u0632\u064A\u0627\u0631\u0629</h2>
+ <p>\u0627\u0644\u062D\u0627\u0644\u064A\u0629 \xB7 ${visitName(last, p)} \xB7 ${protocolName(last.protocol)} \xB7 ${last.source === "fixture" ? "\u0645\u062B\u0627\u0644 \u0645\u062F\u0645\u062C" : "\u062C\u0644\u0633\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629"} \xB7 <bdi>${last.createdAt}</bdi></p>
+ ${prior ? `<p>\u0627\u0644\u0633\u0627\u0628\u0642\u0629 \xB7 ${visitName(prior, p)} \xB7 ${protocolName(prior.protocol)}</p>` : ""}
+ <details><summary>\u0627\u0644\u0645\u0635\u062F\u0631 \u0648\u0627\u0644\u0625\u062D\u062F\u0627\u062B\u064A\u0627\u062A \u0627\u0644\u0646\u0633\u0628\u064A\u0629</summary>
+ ${Object.entries(last.cells).map(
+      ([id, r]) => `<p>${label(id)} \xB7 ${r.method === "finger" ? "\u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635" : "\u064A\u062F\u0648\u064A"} ${r.corrected ? "\xB7 \u0635\u064F\u062D\u0651\u062D \u064A\u062F\u0648\u064A\u064B\u0627" : ""} \xB7 <bdi>u ${r.position.x.toFixed(2)}, v ${r.position.y.toFixed(2)}</bdi> \xB7 <bdi>${r.recordedAt}</bdi></p>`
+    ).join("")}</details></section>`}`;
   }
 
   // src/views/exam.js
-  function examView(e, p) {
-    return '<div class="wrap"><div class="row" style="margin:18px 0 8px"><h2 style="margin:0;flex:1">Guided exam: ' + esc(p.code) + ", " + (e.hand == "R" ? "right" : "left") + ' hand</h2><button id="xcancel">Cancel</button><button class="p" id="xfin">Finish review</button></div><div class="exam"><div class="card"><div class="row" style="margin-bottom:8px"><button class="p" id="cam">Start camera</button><span class="muted" id="cst">Diagram mode. Start the camera to locate points on the live hand.</span></div><div class="prog"><span id="pg"></span></div><div class="stage" id="stage"><video id="vid" playsinline muted></video><canvas id="cv" style="display:none"></canvas><div id="dg">' + handSVG(e.prev ? e.prev.cells : null, null, e.cur) + '</div></div><div class="muted" style="margin-top:6px">Hold the instrument with the index fingertip on a point for two seconds. The point and its area name appear; then choose the review colour. Tap any cell to select it. You always confirm.</div></div><div class="card" id="side"></div></div></div>';
+  function examView(e, patient) {
+    return `<div class="heading"><div><div class="eyebrow">${patient.code} \xB7 ${e.date}</div><h1>\u0641\u062D\u0635 \u0627\u0644\u064A\u062F ${handName(e.hand)}</h1>${protocolName(e.protocol)}</div>
+ <div class="actions"><button id="cancel">\u0625\u0644\u063A\u0627\u0621</button><button class="primary" id="finish">\u062D\u0641\u0638 \u0627\u0644\u0632\u064A\u0627\u0631\u0629</button></div></div>
+ <div class="workspace"><section class="card">
+ <div class="bar"><h2>\u062A\u062D\u062F\u064A\u062F \u0627\u0644\u0645\u0648\u0636\u0639</h2><button id="cam">\u062A\u0634\u063A\u064A\u0644 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button><button hidden id="stop">\u0625\u064A\u0642\u0627\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627</button></div>
+ <p id="cst" role="status">\u0627\u062E\u062A\u0631 \u0645\u0648\u0636\u0639\u064B\u0627 \u064A\u062F\u0648\u064A\u064B\u0627 \u0623\u0648 \u0634\u063A\u0651\u0644 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627.</p>
+ <div id="live" hidden><div class="feed"><video id="vid" muted playsinline></video><canvas id="cv"></canvas></div>
+ <progress max="1" value="0" id="meter"></progress><button id="lock" disabled>\u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F / \u0625\u0639\u0627\u062F\u0629 \u0627\u0644\u062A\u062B\u0628\u064A\u062A</button>
+ <p>\u062B\u0628\u0651\u062A \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u062E\u062A\u0627\u0631\u0629 \u0648\u062D\u062F\u0647\u0627 \u0623\u0648\u0644\u064B\u0627. \u0642\u0631\u0651\u0628 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0648\u062B\u0628\u0651\u062A\u0647\u0627 \u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0623\u0648\u0642\u0641 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0644\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629.</p></div>
+ <div id="diagram"></div>
+ <p class="muted">\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0644\u0627 \u062A\u064F\u062A\u0628\u0639 \u0627\u0644\u0623\u062F\u0627\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0627\u0644\u0635\u0648\u0631.</p>
+ </section>
+ <div><section class="card" id="entry"></section><section class="card" id="points"></section></div>
+ </div>`;
+  }
+  function describeSite(id) {
+    const cell = CELL_BY_ID[id];
+    return `<h2>${label(id)}</h2><small dir="ltr">${cell.label}</small><p>${nerve[cell.t]} \xB7 ${cell.z === "autonomous" ? "\u0645\u0646\u0637\u0642\u0629 \u0645\u0631\u062C\u0639\u064A\u0629 \u0645\u0645\u064A\u0632\u0629" : "\u062A\u062F\u0627\u062E\u0644 \u0645\u062D\u062A\u0645\u0644"} \xB7 \u062D\u062F\u0648\u062F \u062A\u0642\u062F\u064A\u0631\u064A\u0629</p>`;
   }
   function renderSide(e) {
-    if (!e) return;
-    const all = e.order.concat(e.extra), done = all.filter((i) => e.cells[i]).length, c = e.cur ? CELL_BY_ID[e.cur] : null;
-    $("#side").innerHTML = (c ? "<h3>" + esc(c.label) + '</h3><div class="muted">' + cap(c.t) + " territory &middot; " + c.z + " zone" + (e.prev && e.prev.cells[c.id] ? " &middot; last time: " + LEVEL_NAMES[e.prev.cells[c.id].l] : "") + "</div>" : '<h3>All planned cells recorded</h3><div class="muted">Finish the review, or select any cell to revise it.</div>') + '<div class="lv"><button class="l0" data-lv="0">Not felt</button><button class="l1" data-lv="1">Felt, reduced vs reference</button><button class="l2" data-lv="2">Felt normal</button></div><div class="row">' + [
-      ["u", "Uncertain"],
-      ["d", "Discordant"],
-      ["m", "Misreferral"],
-      ["p", "Pain or hypersensitivity"]
-    ].map(
-      ([k, l]) => '<span class="chip' + (e.fl[k] ? " on" : "") + '" data-fl="' + k + '" role="button" tabindex="0">' + l + "</span>"
-    ).join("") + '</div><p class="muted">Repeat the stimulus once when unsure. If answers differ, record the lower level and flag it discordant.</p><div class="muted" style="margin:8px 0 4px">Progress: ' + done + " of " + all.length + ' cells</div><div class="cl">' + all.map(
-      (i) => '<div data-sel="' + i + '" class="' + (i == e.cur ? "cur" : "") + '"><span class="dot" style="background:' + (e.cells[i] ? LEVEL_COLORS[e.cells[i].l] : "#2b4159") + '"></span>' + esc(CELL_BY_ID[i].label) + "</div>"
-    ).join("") + "</div>";
-    const pg = $("#pg");
-    if (pg) pg.style.width = (all.length ? done / all.length * 100 : 0) + "%";
-    if ($("#dg")) $("#dg").innerHTML = handSVG(e.cells, null, e.cur);
+    const el = (id) => document.getElementById(id);
+    if (!el("entry")) return;
+    const a = e.active, q = e.proposal;
+    const regions = Object.fromEntries(
+      CELLS.filter((c) => !e.cells[c.id]).map((c) => [c.id, label(c.id)])
+    );
+    el("diagram").innerHTML = `<div class="gridmap">${handSVG(e.cells, null, a?.id || q?.id, e.hand, true)}</div>`;
+    el("entry").innerHTML = a ? `<div class="eyebrow">RESPONSE</div>${describeSite(a.id)}
+ <fieldset><legend>\u0645\u0644\u0627\u062D\u0638\u0627\u062A \u0645\u0633\u062A\u0642\u0644\u0629 \xB7 \u0627\u062E\u062A\u064A\u0627\u0631\u064A</legend><div class="checks">${Object.entries(flags).map(
+      ([key, text]) => `<label><input type="checkbox" value="${key}" ${a.flags.includes(key) ? "checked" : ""}>${text}</label>`
+    ).join("")}</div></fieldset>
+ <h3>${e.protocol.mode === "swm" ? "\u0647\u0644 \u0634\u064F\u0639\u0631 \u0628\u0627\u0644\u062E\u064A\u0637 \u0627\u0644\u0645\u062D\u062F\u062F\u061F" : "\u0627\u0644\u0648\u0635\u0641 \u0627\u0644\u0630\u0627\u062A\u064A \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0627\u0644\u0645\u0631\u062C\u0639"}</h3>
+ <div class="choices">${RESPONSES[e.protocol.mode].map((r) => `<button data-response="${r}">${responses[r]}</button>`).join("")}</div>
+ <button class="link" id="dismiss">\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062A\u0639\u062F\u064A\u0644</button>` : q ? `<div class="eyebrow">PROPOSAL</div>${describeSite(q.id)}
+ <p>${q.method === "finger" ? "\u0627\u0642\u062A\u0631\u0627\u062D \u0628\u0639\u062F \u062B\u0627\u0646\u064A\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u062B\u0628\u0627\u062A" : "\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0646 \u0627\u0644\u0623\u0637\u0644\u0633"}. ${q.edge ? "\u0642\u0631\u0628 \u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u061B \u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639." : ""}</p>
+ <label>\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0623\u0648 \u0635\u062D\u0651\u062D\u0647\u0627<select id="correct">${options(regions, q.id)}</select></label>
+ <div class="actions"><button class="primary" id="confirm">\u0623\u0624\u0643\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0648\u0627\u0644\u0645\u0648\u0636\u0639</button><button id="dismiss">\u0631\u0641\u0636</button></div>` : `<h2>\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0636\u0639</h2><p>\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u0644\u0627 \u064A\u064F\u0636\u0627\u0641 \u0623\u064A \u0645\u0648\u0636\u0639 \u0642\u0628\u0644 \u062A\u0623\u0643\u064A\u062F\u0647.</p>
+ <label>\u062A\u062D\u062F\u064A\u062F \u064A\u062F\u0648\u064A<select id="manual"><option value="">\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u2026</option>${options(regions)}</select></label>`;
+    const entries = Object.entries(e.cells);
+    el("points").innerHTML = `<div class="bar"><h2>\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0641\u062D\u0635</h2><span class="tag">${entries.length + (a && !e.cells[a.id] ? 1 : 0)}</span></div>
+ ${a && !e.cells[a.id] ? `<p>${label(a.id)} \xB7 \u0628\u0627\u0646\u062A\u0638\u0627\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629</p>` : ""}
+ ${entries.map(([id, r]) => `<div class="point"><strong>${label(id)}</strong><div>${reading(r)}</div><button data-edit="${id}">\u062A\u0639\u062F\u064A\u0644</button><button class="danger" data-remove="${id}">\u062D\u0630\u0641</button></div>`).join("") || (!a ? '<p class="muted">\u0644\u0645 \u062A\u064F\u0633\u062C\u0651\u0644 \u0645\u0648\u0627\u0636\u0639 \u0628\u0639\u062F.</p>' : "")}`;
+  }
+
+  // src/views/home.js
+  function safetyView() {
+    return `<article class="card prose"><div class="eyebrow">DEMO GUIDE</div><h1>\u062F\u0644\u064A\u0644 \u0627\u0644\u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0648\u0627\u0644\u062E\u0635\u0648\u0635\u064A\u0629</h1>
+ <h2>\u0627\u0628\u062F\u0623 \u0628\u0645\u0644\u0641 \u0627\u0641\u062A\u0631\u0627\u0636\u064A</h2><p>\u062C\u0631\u0651\u0628 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629 \u0641\u064A \u0645\u0644\u0641 DEMO-001\u060C \u0623\u0648 \u0623\u0646\u0634\u0626 \u0631\u0645\u0632\u064B\u0627 \u062A\u062C\u0631\u064A\u0628\u064A\u064B\u0627. \u062D\u062F\u0651\u062F \u0627\u0644\u064A\u062F \u0648\u0627\u0644\u062A\u0627\u0631\u064A\u062E \u0648\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0627\u0644\u0632\u064A\u0627\u0631\u0629. \u0644\u0627 \u062A\u0633\u062A\u062E\u062F\u0645 \u0623\u0633\u0645\u0627\u0621 \u0623\u0648 \u0623\u0631\u0642\u0627\u0645 \u0645\u0631\u0636\u0649 \u0623\u0648 \u0635\u0648\u0631\u064B\u0627 \u062D\u0642\u064A\u0642\u064A\u0629.</p>
+ <h2>\u0648\u062B\u0651\u0642 \u0627\u0644\u0645\u0648\u0636\u0639 \u0648\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629</h2><p>\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u064A\u062F\u0648\u064A\u064B\u0627 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629 \u0628\u0644\u0648\u062D\u0629 \u0627\u0644\u0645\u0641\u0627\u062A\u064A\u062D. \u0639\u0646\u062F \u0627\u0633\u062A\u062E\u062F\u0627\u0645 \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u062B\u0628\u0651\u062A \u0627\u0644\u062C\u0647\u0627\u0632 \u0641\u0648\u0642 \u0627\u0644\u0643\u0641 \u0627\u0644\u0645\u0643\u0634\u0648\u0641\u0629 \u0648\u062D\u062F\u0647\u0627\u060C \u0648\u0627\u0636\u063A\u0637 \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u064A\u062F. \u0636\u0639 \u0633\u0628\u0627\u0628\u0629 \u0627\u0644\u0641\u0627\u062D\u0635 \u0639\u0646\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0644\u062B\u0627\u0646\u064A\u062A\u064A\u0646. \u0625\u0630\u0627 \u0641\u064F\u0642\u062F \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0641\u0623\u0639\u062F \u0627\u0644\u062A\u062B\u0628\u064A\u062A. \u0623\u0643\u0651\u062F \u0645\u0643\u0627\u0646 \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0628\u0646\u0641\u0633\u0643 \u062B\u0645 \u0648\u062B\u0651\u0642 \u0645\u0627 \u0623\u064F\u0628\u0644\u063A \u0639\u0646\u0647.</p>
+ <p>\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A \u0648\u0644\u064A\u0633\u062A \u0631\u0623\u0633 \u0623\u062F\u0627\u0629. \u0644\u0627 \u062A\u062B\u0628\u062A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627 \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0627\u0644\u062D\u062F\u0648\u062F \u0627\u0644\u062A\u0634\u0631\u064A\u062D\u064A\u0629 \u0645\u0631\u062C\u0639\u064A\u0629 \u0648\u0642\u062F \u062A\u062A\u062F\u0627\u062E\u0644. \u0644\u0645 \u062A\u064F\u0642\u064E\u0633 \u0627\u0644\u062F\u0642\u0629 \u0639\u0644\u0649 \u0623\u0634\u062E\u0627\u0635. \u0627\u0633\u062A\u062E\u062F\u0645 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0639\u0646\u062F \u0627\u0644\u0634\u0643.</p>
+ <h2>\u0627\u0642\u0631\u0623 \u0627\u0644\u0645\u0642\u0627\u0631\u0646\u0629</h2><p>\u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0627\u0644\u0633\u0631\u064A\u0639\u0629 \u0648\u0635\u0641 \u0630\u0627\u062A\u064A \u0645\u0642\u0627\u0631\u0646\u0629 \u0628\u0645\u0631\u062C\u0639. \u0648\u0636\u0639 Semmes-Weinstein \u064A\u0633\u062C\u0651\u0644 \u0627\u0644\u0625\u062D\u0633\u0627\u0633 \u0628\u062E\u064A\u0637 \u0645\u062D\u062F\u062F \u0648\u0628\u064A\u0627\u0646\u0627\u062A\u0647 \u0627\u0644\u0627\u0633\u0645\u064A\u0629\u060C \u0648\u0644\u0627 \u064A\u0633\u062A\u0646\u062A\u062C \u0639\u062A\u0628\u0629 \u062D\u0633\u064A\u0629. \u0627\u0644\u0623\u0644\u0648\u0627\u0646 \u0644\u0644\u062A\u0648\u0636\u064A\u062D \u0641\u0642\u0637. \u0627\u0644\u0645\u0637\u0627\u0628\u0642\u0629 \u0645\u062D\u0635\u0648\u0631\u0629 \u0628\u0627\u0644\u064A\u062F \u0648\u0627\u0644\u0628\u0631\u0648\u062A\u0648\u0643\u0648\u0644 \u0648\u0627\u0644\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0645\u062A\u0642\u0627\u0631\u0628\u0629 \u0627\u0644\u0642\u0627\u0628\u0644\u0629 \u0644\u0644\u0645\u0642\u0627\u0631\u0646\u0629.</p>
+ <h2>\u062E\u0635\u0648\u0635\u064A\u0629 \u0627\u0644\u0639\u0631\u0636</h2><p>\u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0648\u0627\u0644\u0646\u0633\u062E \u063A\u064A\u0631 \u0645\u0634\u0641\u0651\u0631\u0629. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0644\u0642\u0637\u0627\u062A \u0627\u0644\u0643\u0627\u0645\u064A\u0631\u0627. \u064A\u064F\u062D\u0645\u0651\u0644 \u0627\u0644\u062A\u062A\u0628\u0651\u0639 \u0639\u0646\u062F \u0637\u0644\u0628\u0647 \u0645\u0646 jsDelivr \u0648Google\u060C \u0648\u064A\u064F\u0639\u0627\u0644\u064E\u062C \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0641\u064A \u0627\u0644\u0645\u062A\u0635\u0641\u062D. \u0642\u062F \u064A\u062A\u0644\u0642\u0649 \u0645\u0632\u0648\u0651\u062F\u0648 \u0627\u0644\u0627\u0633\u062A\u0636\u0627\u0641\u0629 \u0648\u0627\u0644\u062A\u0646\u0632\u064A\u0644 \u0639\u0646\u0648\u0627\u0646 \u0627\u0644\u0634\u0628\u0643\u0629. \u0627\u062D\u0630\u0641 \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0639\u0631\u0636 \u0645\u0646 \u0627\u0644\u062C\u0647\u0627\u0632 \u0627\u0644\u0645\u0634\u062A\u0631\u0643.</p>
+ <p>\u0647\u0630\u0627 \u0627\u0644\u0646\u0645\u0648\u0630\u062C \u063A\u064A\u0631 \u0645\u0639\u062A\u0645\u062F \u0633\u0631\u064A\u0631\u064A\u064B\u0627. \u0644\u0627 \u064A\u0634\u062E\u0651\u0635\u060C \u0648\u0644\u0627 \u064A\u0642\u064A\u0633 \u0623\u0648 \u064A\u062A\u0646\u0628\u0623 \u0628\u0627\u0644\u062A\u0639\u0627\u0641\u064A\u060C \u0648\u0644\u0627 \u064A\u0648\u0635\u064A \u0628\u0639\u0644\u0627\u062C. \u064A\u0644\u0632\u0645 \u062A\u0642\u064A\u064A\u0645 \u0645\u062E\u062A\u0635\u064A\u0646 \u0648\u0645\u0648\u0627\u0641\u0642\u0627\u062A \u0645\u0646\u0627\u0633\u0628\u0629 \u0642\u0628\u0644 \u0623\u064A \u062F\u0631\u0627\u0633\u0629 \u0628\u0634\u0631\u064A\u0629 \u0623\u0648 \u0627\u0633\u062A\u0639\u0645\u0627\u0644 \u0633\u0631\u064A\u0631\u064A.</p>
+ <button class="primary" data-go="report">\u0627\u0644\u0639\u0648\u062F\u0629 \u0625\u0644\u0649 \u0627\u0644\u062E\u0631\u064A\u0637\u0629</button></article>`;
   }
 
   // src/app.js
-  var patients = loadPatients();
-  var view = "home";
-  var patientId = null;
-  var exam = null;
+  var patients;
+  var lockedStorage = false;
+  try {
+    patients = loadPatients(demo);
+  } catch {
+    patients = demo();
+    lockedStorage = true;
+  }
+  var current = patients[0];
+  var view = current ? "report" : "list";
+  var visitId;
+  var compareId;
+  var exam;
   var query = "";
-  var selectedPatient = () => patients.find((p) => p.id == patientId);
-  var save = () => savePatients(patients, toast);
-  var camera = createCamera(
-    () => exam,
-    () => renderSide(exam)
-  );
-  var views = {
-    home: homeView,
-    list: () => listView(patients, query),
-    new: newView,
-    pat: () => selectedPatient() ? patientView(selectedPatient()) : views.list(),
-    exam: () => examView(exam, selectedPatient())
+  var refresh = () => {
+    if (exam) renderSide(exam);
   };
-  function navigate(destination, id = patientId) {
-    camera.stop();
-    view = destination;
-    patientId = id;
-    render();
-    scrollTo(0, 0);
+  var camera = createCamera(() => exam, refresh);
+  function persist() {
+    try {
+      if (lockedStorage) throw Error();
+      savePatients(patients);
+    } catch {
+      toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u0627\u0644\u0645\u062D\u0644\u064A. \u0627\u0644\u062A\u063A\u064A\u064A\u0631\u0627\u062A \u0641\u064A \u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0641\u0642\u0637. \u0635\u062F\u0651\u0631 \u0646\u0633\u062E\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629.");
+    }
   }
   function render() {
-    document.querySelectorAll("nav [data-go]").forEach((button) => {
-      const active = view === "home" ? "home" : "list";
-      button.classList.toggle("on", button.dataset.go === active);
-    });
-    $("#app").innerHTML = views[view]();
-    if (view === "exam") renderSide(exam);
+    const pages = {
+      report: () => patientView(current, visitId, compareId),
+      list: () => listView(patients, query),
+      new: () => newView(patients),
+      setup: () => setupView(current),
+      exam: () => examView(exam, current),
+      safety: safetyView
+    };
+    $("#app").innerHTML = (lockedStorage ? '<p class="warning">\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u062D\u0638\u0648\u0631 \u0623\u0648 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D. \u062C\u0644\u0633\u0629 \u0645\u0624\u0642\u062A\u0629 \u062F\u0648\u0646 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0641\u0648\u0642 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A.</p>' : "") + pages[view]();
+    document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("selected", b.dataset.go === view));
+    if (view === "exam") refresh();
   }
-  function savePatient() {
-    const code = $("#c").value.trim(), family = $("#ln").value.trim();
-    if (!code || !family) {
-      toast("Enter the patient ID and family name.");
+  function go(name) {
+    camera.stop();
+    if (exam && name !== "exam" && (exam.active || Object.keys(exam.cells).length) && !confirm("\u062A\u0631\u0643 \u0627\u0644\u0632\u064A\u0627\u0631\u0629 \u062F\u0648\u0646 \u062D\u0641\u0638\u061F"))
       return;
-    }
-    const name = [$("#fn").value, $("#mn").value, family].map((part) => part.trim()).filter(Boolean).join(" ");
-    patients.push({
-      id: uid(),
-      code,
-      name,
-      hosp: $("#hosp").value.trim(),
-      doc: $("#doc").value.trim(),
-      by: $("#by").value,
-      nerve: $("#n").value,
-      level: $("#lv").value,
-      injury: $("#in").value,
-      repair: $("#rp").value,
-      complaint: $("#cd").value,
-      surgery: $("#sd").value,
-      next: $("#nx").value,
-      reviews: []
-    });
-    save();
-    navigate("list");
-  }
-  function deletePatient(button) {
-    if (!button.dataset.c) {
-      button.dataset.c = 1;
-      button.textContent = "Press again to delete";
-      return;
-    }
-    patients = patients.filter((patient) => patient.id != patientId);
-    save();
-    navigate("list");
-  }
-  function startExam() {
-    exam = createExam(selectedPatient(), {
-      date: $("#rd").value || today(),
-      hand: $("#rh").value,
-      stim: $("#rs").value,
-      ref: $("#rf").value
-    });
-    view = "exam";
+    if (name !== "exam") exam = null;
+    view = name === "report" && !current ? "list" : name;
     render();
+    $("#app").focus();
+    scrollTo(0, 0);
+  }
+  function openPatient(p, id) {
+    current = p;
+    visitId = id;
+    compareId = null;
+    go("report");
+  }
+  function merge(text) {
+    try {
+      const next = mergeBackup(patients, text);
+      if (next.length === patients.length) return toast("\u0647\u0630\u0647 \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0645\u0648\u062C\u0648\u062F\u0629 \u0628\u0627\u0644\u0641\u0639\u0644.");
+      patients = next;
+      current = patients.find((p) => p.id === current?.id) || patients[0];
+      query = "";
+      persist();
+      render();
+      toast("\u0623\u0636\u064A\u0641\u062A \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629.");
+    } catch (e) {
+      toast(
+        e.message === "version" ? "\u0625\u0635\u062F\u0627\u0631 \u063A\u064A\u0631 \u0645\u062F\u0639\u0648\u0645. \u0644\u0645 \u062A\u062A\u063A\u064A\u0631 \u0627\u0644\u0645\u0644\u0641\u0627\u062A." : e.message === "collision" ? "\u062A\u0639\u0627\u0631\u0636 \u0641\u064A \u0627\u0644\u0631\u0645\u0632 \u0623\u0648 \u0627\u0644\u0645\u0644\u0641. \u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F." : "\u0646\u0633\u062E\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629. \u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F."
+      );
+    }
+  }
+  function backup() {
+    if (!confirm(fileWarning)) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(
+      new Blob([JSON.stringify(documentFor(patients))], { type: "application/json" })
+    );
+    a.download = "nerve-map-demo-v3.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1e3);
+  }
+  function choose(id) {
+    if (!id || exam.active) return;
+    if (exam.cells[id]) return toast("\u0627\u0644\u0645\u0648\u0636\u0639 \u0645\u0633\u062C\u0644. \u0627\u0633\u062A\u062E\u062F\u0645 \u062A\u0639\u062F\u064A\u0644 \u0644\u062A\u063A\u064A\u064A\u0631 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629.");
+    exam.proposal = manual(id);
+    refresh();
+    $("#correct").focus();
   }
   function finish() {
+    const visit = finishReview(current, exam);
+    if (!visit) return toast("\u0623\u0643\u0645\u0644 \u0627\u0644\u0627\u0633\u062A\u062C\u0627\u0628\u0629 \u0623\u0648 \u0623\u0644\u063A\u0650 \u0627\u0644\u0627\u0642\u062A\u0631\u0627\u062D\u060C \u0648\u0633\u062C\u0651\u0644 \u0645\u0648\u0636\u0639\u064B\u0627 \u0648\u0627\u062D\u062F\u064B\u0627 \u0639\u0644\u0649 \u0627\u0644\u0623\u0642\u0644.");
     camera.stop();
-    if (!finishReview(selectedPatient(), exam)) {
-      toast("Record at least one cell first.");
-      return;
-    }
-    save();
     exam = null;
-    navigate("pat");
+    persist();
+    openPatient(current, visit.id);
   }
-  function exportBackup() {
-    const link = document.createElement("a");
-    link.href = URL.createObjectURL(
-      new Blob([JSON.stringify(patients)], { type: "application/json" })
-    );
-    link.download = "nerve-recovery-map-backup.json";
-    link.click();
-  }
-  function importBackup(file) {
-    const reader = new FileReader();
-    reader.onload = () => {
-      try {
-        mergeBackup(patients, reader.result);
-        save();
-        render();
-        toast("Backup imported.");
-      } catch {
-        toast("That file is not a valid backup.");
-      }
-    };
-    reader.readAsText(file);
-  }
+  document.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const val = (id) => document.getElementById(id).value;
+    if (event.target.id === "newFile") {
+      const code = val("code");
+      if (!validCode(code) || patients.some((p) => p.code === code))
+        return toast("\u0631\u0645\u0632 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D \u0623\u0648 \u0645\u0633\u062A\u062E\u062F\u0645.");
+      if (patients.length >= 150) return toast("\u0628\u0644\u063A\u062A \u062D\u062F \u0645\u0644\u0641\u0627\u062A \u0627\u0644\u0639\u0631\u0636.");
+      const patient = {
+        id: uid(),
+        code,
+        nerve: val("nerve"),
+        level: val("level"),
+        repair: val("repair"),
+        next: val("next"),
+        reviews: []
+      };
+      patients.push(patient);
+      query = "";
+      persist();
+      openPatient(patient);
+    }
+    if (event.target.id === "setup") {
+      if (current.reviews.length >= 150) return toast("\u0628\u0644\u063A\u062A \u062D\u062F \u0632\u064A\u0627\u0631\u0627\u062A \u0627\u0644\u0639\u0631\u0636.");
+      const mode = val("mode"), swm = mode === "swm";
+      exam = createExam(current, {
+        date: val("date") || today(),
+        hand: val("hand"),
+        protocol: {
+          mode,
+          stimulus: swm ? "monofilament" : val("stimulus"),
+          mark: swm ? val("mark") : null,
+          grams: swm ? Number(val("grams")) : null,
+          version: "palmar-1",
+          ref: val("ref")
+        }
+      });
+      go("exam");
+    }
+  });
   document.addEventListener("click", (event) => {
-    const target = event.target;
-    const go = target.closest("[data-go]");
-    if (go) {
-      if (go.dataset.go !== "safety") return navigate(go.dataset.go);
-      if (view !== "home") {
-        view = "home";
-        render();
-      }
-      $("#safety").scrollIntoView();
+    const t = event.target.closest("button,[data-cell]");
+    if (!t) return;
+    const d = t.dataset;
+    if (d.go) return go(d.go);
+    if (d.open) return openPatient(patients.find((p) => p.id === d.open));
+    if (d.delete && confirm("\u062D\u0630\u0641 \u0627\u0644\u0645\u0644\u0641 \u0648\u062C\u0645\u064A\u0639 \u0632\u064A\u0627\u0631\u0627\u062A\u0647 \u0645\u0646 \u0647\u0630\u0627 \u0627\u0644\u0645\u062A\u0635\u0641\u062D\u061F")) {
+      patients = patients.filter((p) => p.id !== d.delete);
+      if (current?.id === d.delete) current = patients[0];
+      persist();
+      render();
       return;
     }
-    const open = target.closest("[data-open]");
-    if (open) return navigate("pat", open.dataset.open);
-    switch (target.id) {
-      case "savep":
-        return savePatient();
-      case "startx":
-        return startExam();
-      case "delp":
-        return deletePatient(target);
-      case "prt":
-        return print();
+    switch (t.id) {
+      case "print":
+        if (confirm(fileWarning)) window.print();
+        return;
+      case "seed":
+        return merge(JSON.stringify(documentFor(demo())));
       case "exp":
-        return exportBackup();
-      case "cam":
-        return camera.start();
-      case "xcancel":
-        camera.stop();
-        exam = null;
-        return navigate("pat");
-      case "xfin":
+        return backup();
+      case "import":
+        if (confirm(fileWarning)) $("#imp").click();
+        return;
+      case "cancel":
+        return go("report");
+      case "finish":
         return finish();
+      case "cam":
+        if (exam.proposal || exam.active) return toast("\u0623\u0643\u0645\u0644 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A \u0623\u0648\u0644\u0627\u064B.");
+        if (confirm(
+          "\u0644\u0644\u0645\u062D\u0627\u0643\u0627\u0629 \u0641\u0642\u0637. \u064A\u064F\u062D\u0645\u0651\u0644 \u0627\u0644\u0646\u0645\u0648\u0630\u062C \u0645\u0646 jsDelivr \u0648Google. \u064A\u0639\u0645\u0644 \u0627\u0644\u0641\u064A\u062F\u064A\u0648 \u0645\u062D\u0644\u064A\u064B\u0627 \u062F\u0648\u0646 \u062D\u0641\u0638. \u0644\u0627 \u062A\u0633\u062A\u062E\u062F\u0645 \u064A\u062F \u0645\u0631\u064A\u0636 \u062D\u0642\u064A\u0642\u064A. \u0645\u062A\u0627\u0628\u0639\u0629\u061F"
+        ))
+          camera.start();
+        return;
+      case "lock":
+        return camera.lock();
+      case "stop":
+        return camera.stop();
     }
-    const level = target.closest("[data-lv]");
-    const flag = target.closest("[data-fl]");
-    const planned = target.closest("[data-sel]");
-    const cell = target.closest("[data-cell]");
-    if (level) {
-      if (!exam?.cur) return;
-      recordLevel(exam, +level.dataset.lv);
-    } else if (flag) {
-      const key = flag.dataset.fl;
-      exam.fl[key] = !exam.fl[key];
-    } else if (planned) {
-      exam.cur = planned.dataset.sel;
-    } else if (cell && view === "exam") {
-      exam.cur = cell.dataset.cell;
+    if (!exam) return;
+    if (d.cell) return choose(d.cell);
+    if (t.id === "dismiss") {
+      exam.active = null;
+      exam.proposal = null;
+    } else if (t.id === "confirm") {
+      if (!confirmSite(exam, $("#correct").value)) return;
+    } else if (d.response) {
+      const flags2 = Array.from(document.querySelectorAll("#entry input:checked"), (el) => el.value);
+      if (!recordResponse(exam, d.response, flags2)) return;
+    } else if (d.edit || d.remove) {
+      if (exam.active || exam.proposal) return toast("\u0623\u0643\u0645\u0644 \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u062D\u0627\u0644\u064A \u0623\u0648\u0644\u0627\u064B.");
+      if (d.edit) exam.active = { id: d.edit, ...exam.cells[d.edit] };
+      if (d.remove) delete exam.cells[d.remove];
     } else return;
-    renderSide(exam);
+    refresh();
+    if (t.id === "confirm" || d.edit) $("#entry input")?.focus();
   });
   document.addEventListener("input", (event) => {
-    if (event.target.id !== "q") return;
-    query = event.target.value;
-    const rows = $("#rows");
-    if (rows) rows.innerHTML = rowsHTML(patients, query);
-  });
-  document.addEventListener("change", (event) => {
-    if (event.target.id === "imp" && event.target.files[0]) importBackup(event.target.files[0]);
-  });
-  document.addEventListener("keydown", (event) => {
-    if ((event.key === "Enter" || event.key === " ") && event.target.dataset?.fl) {
-      event.preventDefault();
-      event.target.click();
+    if (event.target.id === "q") {
+      query = event.target.value;
+      $("#rows").innerHTML = rowsHTML(patients, query);
     }
   });
+  document.addEventListener("change", async (event) => {
+    const t = event.target;
+    if (t.id === "mode") {
+      $("#swm").hidden = $("#swm").disabled = t.value !== "swm";
+      $("#quick").hidden = t.value === "swm";
+    }
+    if (t.id === "manual") choose(t.value);
+    if (t.id === "current") {
+      visitId = t.value;
+      compareId = null;
+      render();
+    }
+    if (t.id === "prior") {
+      compareId = t.value;
+      render();
+    }
+    if (t.id === "imp" && t.files[0]) {
+      const file = t.files[0];
+      t.value = "";
+      if (file.size > MAX_BYTES) return toast("\u0627\u0644\u0645\u0644\u0641 \u0643\u0628\u064A\u0631 \u062C\u062F\u064B\u0627.");
+      try {
+        const text = await file.text();
+        if (t.isConnected) merge(text);
+      } catch {
+        toast("\u062A\u0639\u0630\u0651\u0631\u062A \u0642\u0631\u0627\u0621\u0629 \u0627\u0644\u0646\u0633\u062E\u0629.");
+      }
+    }
+  });
+  document.addEventListener("keydown", (event) => {
+    if (exam && event.target.dataset?.cell && ["Enter", " "].includes(event.key)) {
+      event.preventDefault();
+      choose(event.target.dataset.cell);
+    }
+  });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) camera.stop();
+  });
+  window.addEventListener("pagehide", () => camera.stop());
   render();
 })();
 </script>
-</body>
-</html>
+</body></html>

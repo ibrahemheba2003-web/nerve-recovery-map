@@ -1,25 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Nerve Recovery Map | Hand sensation documentation</title>
-<meta name="description" content="Prototype documentation aid for hand sensation after nerve repair. Not a medical device.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:wght@500;600&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>خريطة الإحساس | Nerve Recovery Map</title>
 <style>
 /* styles */
 </style>
 </head>
 <body>
-<nav><div class="wrap">
-<div class="brand"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true" style="filter:drop-shadow(0 0 6px rgba(255,179,71,.6))"><circle cx="7" cy="8" r="3" fill="#4fe3f0"/><circle cx="23" cy="7" r="3" fill="#ffb347"/><circle cx="15" cy="23" r="3" fill="#3ddc97"/><path d="M7 8L23 7M7 8L15 23M23 7L15 23" stroke="#93aac4" stroke-width="1.3" fill="none"/></svg>Nerve Recovery Map</div>
-<button data-go="home">Overview</button><button data-go="list">Clinic</button><button data-go="safety">Safety</button>
-</div></nav>
-<div class="strip"><div class="wrap"><b>Prototype.</b> Documentation aid, not a medical device. It does not diagnose, grade recovery or recommend treatment. Not clinically validated. Use fictional or de-identified codes only.</div></div>
-<main id="app"></main>
-<footer><div class="wrap">Nerve Recovery Map, Draft 4. Juwairiah Sabry, Heba Abdulrahman, Omar Mohammed. Sulaiman Al Rajhi University. YouthX Global Campus Innovation Challenge 2027.<br>Sources: Padovano et al., Hand 2022; Aman et al., J Pers Med 2022; systematic review of outcome measures, Neurosurgery 2021.</div></footer>
+<header><nav class="shell">
+<button data-go="report" class="brand" aria-label="خريطة الإحساس">
+<svg width="43" height="43" viewBox="0 0 44 44" fill="none" aria-hidden="true"><rect width="44" height="44" rx="13" fill="#6ee3cc"/>
+<path d="M22 36V21m0 5L10 14m12 9L34 11M22 18V9M15 19V10m12 8h8" stroke="#0e3443" stroke-width="2.4" stroke-linecap="round"/>
+<g fill="#0e3443"><circle cx="22" cy="9" r="3"/><circle cx="10" cy="14" r="3"/><circle cx="34" cy="11" r="3"/></g></svg>
+<span>خريطة تعافي الأعصاب<small dir="ltr">Nerve Recovery Map</small></span></button>
+<button data-go="report">الخريطة</button><button data-go="list">الملفات</button><button data-go="safety">الدليل والخصوصية</button>
+<span class="grow"></span><span class="demo">عرض تجريبي</span>
+</nav></header>
+<main id="app" class="shell" tabindex="-1"></main>
+<footer class="shell">بيانات افتراضية فقط · تخزين محلي غير مشفّر · أداة توثيق غير معتمدة سريريًا، لا تشخّص ولا تقيس تجدد العصب ولا توصي بالعلاج.</footer>
+<div id="notices" role="status"></div>
 <script>
 /* application */
 </script>
-</body>
-</html>
+</body></html>

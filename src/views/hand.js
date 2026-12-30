@@ -1,69 +1,43 @@
-import { atlas, SCHEMATIC, CELLS } from '../atlas.js';
-import { esc } from '../ui.js';
-export const LEVEL_COLORS = ['#ff6b6b', '#ffb347', '#3ddc97'],
-  LEVEL_NAMES = ['Not felt', 'Felt, reduced', 'Felt normal'];
-export const CHANGE_COLORS = { imp: '#3ddc97', wor: '#ff6b6b', same: '#8ea6bf', nc: '#4a5d73' };
-export function handSVG(levels, changes, selected) {
-  const map = atlas(SCHEMATIC),
-    fw = map.fw,
-    L = SCHEMATIC,
-    fingers = [
-      [5, 6, 7, 8],
-      [9, 10, 11, 12],
-      [13, 14, 15, 16],
-      [17, 18, 19, 20],
-      [1, 2, 3, 4],
-    ];
-  const line = (ids, w, c) =>
-      '<polyline points="' +
-      ids.map((i) => L[i].x + ',' + L[i].y).join(' ') +
-      '" fill="none" stroke="' +
-      c +
-      '" stroke-width="' +
-      w +
-      '" stroke-linecap="round" stroke-linejoin="round"/>',
-    palm = [0, 1, 5, 9, 13, 17].map((i) => L[i].x + ',' + L[i].y).join(' ');
-  let s =
-    '<svg class="hand" viewBox="0 0 300 350" role="img" aria-label="Schematic palmar hand with atlas cells">';
-  [1, 0].forEach((k) => {
-    const w = k ? 32 : 28,
-      c = k ? '#2a4766' : '#1d3350';
-    fingers.forEach((f) => (s += line(f, w, c)));
-    s +=
-      '<polygon points="' +
-      palm +
-      '" fill="' +
-      c +
-      '" stroke="' +
-      c +
-      '" stroke-width="' +
-      (k ? 46 : 42) +
-      '" stroke-linejoin="round"/>';
-  });
-  CELLS.forEach((c) => {
-    const p = map[c.id],
-      l = levels && levels[c.id] ? levels[c.id].l : -1,
-      change = changes && changes[c.id],
-      isSelected = selected == c.id;
-    s +=
-      '<circle data-cell="' +
-      c.id +
-      '" cx="' +
-      p.x.toFixed(1) +
-      '" cy="' +
-      p.y.toFixed(1) +
-      '" r="' +
-      (fw * 0.3).toFixed(1) +
-      '" fill="' +
-      (l < 0 ? '#2b4159' : LEVEL_COLORS[l]) +
-      '" stroke="' +
-      (isSelected ? '#e6f0fa' : change ? CHANGE_COLORS[change] : '#0c1a2e') +
-      '" stroke-width="' +
-      (isSelected ? 3 : change && change != 'same' ? 3 : 1.2) +
-      '" style="cursor:pointer"><title>' +
-      esc(c.label) +
-      (l >= 0 ? ': ' + LEVEL_NAMES[l] : '') +
-      '</title></circle>';
-  });
-  return s + '</svg>';
+import { CELLS, SCHEMATIC } from '../atlas.js';
+import { localMap } from '../registration.js';
+import { color, symbols, responses, label } from '../ui.js';
+import { RESPONSES } from '../schema.js';
+
+// Reference palmar silhouette in the 300-unit landmark coordinate system.
+const outline =
+  'M114 340 Q116 309 100 291 Q76 272 63 246 L32 197 C22 176 44 162 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340';
+const creases =
+  'M91 130l23 -3M96 160l23 -3M141 104h24M141 138h23M185 114l24 3M180 147l23 3M235 151l19 7M227 176l16 6M45 222l23 -14M92 230Q153 246 137 301M117 215Q175 202 220 233M136 231Q192 223 206 252M119 319Q154 311 192 320';
+export function handSVG(cells = {}, changes, selected, side = 'L', interactive = false) {
+  const map = localMap(SCHEMATIC);
+  const flip = side === 'R';
+  const dots = CELLS.map(({ id, label: en }) => {
+    const p = map[id],
+      value = cells[id]?.response;
+    const text = label(id) + ' · ' + en + (value ? ' · ' + responses[value] : '');
+    const role = interactive ? 'role="button" tabindex="0"' : 'role="img"';
+    return `<g data-cell="${id}" ${role} aria-label="${text}" transform="translate(${flip ? 300 - p.x : p.x} ${p.y})">
+ <title>${text}</title>
+ ${selected === id ? '<circle r="11" fill="none" stroke="#11529d" stroke-width="2"/>' : ''}
+ <circle r="7" fill="${color[value] || '#fff'}" stroke="${value ? '#fff' : '#789ba6'}" stroke-width="1.3"/>
+ <text y="3.6" text-anchor="middle" fill="${value ? '#fff' : '#567987'}" font-size="11" font-family="Arial" font-weight="bold">${symbols[value] || '·'}</text></g>`;
+  }).join('');
+  return `<svg class="hand" viewBox="8 37 284 315" aria-label="أطلس راحة اليد" dir="ltr">
+ <g transform="${flip ? 'translate(300 0) scale(-1 1)' : ''}">
+ <path d="${outline}" fill="#def0ef" stroke="#6c99a0" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M114 337Q129 300 106 275L48 201M195 338Q193 301 211 272L231 214" fill="none" stroke="#c8e6e4" stroke-width="9"/>
+ <path d="${creases}" stroke="#9bbfc1" fill="none" stroke-linecap="round" stroke-width="1.3"/>
+ </g>${dots}</svg>`;
+}
+export function legend(mode) {
+  return (
+    '<div class="legend">' +
+    RESPONSES[mode]
+      .map(
+        (r) =>
+          `<span class="value"><i style="background:${color[r]}">${symbols[r]}</i>${responses[r]}</span>`,
+      )
+      .join('') +
+    '</div>'
+  );
 }

@@ -1,118 +1,52 @@
-import { cap, esc, today } from '../ui.js';
 import { matchingPatients } from '../records.js';
-export const listView = (patients, query) =>
-  '<div class="wrap">' +
-  '<div class="row" style="margin:22px 0 6px">' +
-  '<h2 style="margin:0;flex:1">Patient files</h2>' +
-  '<button class="p" data-go="new">New patient</button></div>' +
-  '<div class="card">' +
-  '<input id="q" type="search" placeholder="Search by patient name or ID" value="' +
-  esc(query || '') +
-  '" style="margin-bottom:12px"><div id="rows">' +
-  rowsHTML(patients, query) +
-  '</div></div>' +
-  '<div class="card noprint">' +
-  '<h3>Backup</h3>' +
-  '<p class="muted">Export saves all files to this device. Import merges a backup file.</p>' +
-  '<div class="row">' +
-  '<button id="exp">Export backup</button>' +
-  '<label class="chip">Import backup' +
-  '<input id="imp" type="file" accept=".json" style="display:none"></label></div></div></div>';
-export function rowsHTML(patients, query) {
-  const L = matchingPatients(patients, query);
-  if (!L.length)
-    return '<p>' + (patients.length ? 'No match.' : 'No patients yet. Create one,.') + '</p>';
+import { esc, options, levels, repair, nerve, today, refs } from '../ui.js';
+export function rowsHTML(patients, q) {
   return (
-    '<table><tr><th>Patient</th><th>ID</th><th>Hospital</th><th>Injury</th><th>Reviews</th><th>Next review</th><th></th></tr>' +
-    L.map((p) => {
-      const n = p.next,
-        b =
-          n && n < today()
-            ? '<span class="pill late">overdue</span>'
-            : n == today()
-              ? '<span class="pill now">today</span>'
-              : '';
-      return (
-        '<tr><td><b>' +
-        esc(p.name || p.code) +
-        '</b></td><td>' +
-        esc(p.code) +
-        '</td><td>' +
-        esc(p.hosp || '-') +
-        '</td><td>' +
-        esc(cap(p.nerve)) +
-        ' nerve, ' +
-        esc(p.level) +
-        '</td><td>' +
-        p.reviews.length +
-        '</td><td>' +
-        esc(p.next || '-') +
-        ' ' +
-        b +
-        '</td><td><button data-open="' +
-        p.id +
-        '">Open</button></td></tr>'
-      );
-    }).join('') +
-    '</table>'
+    matchingPatients(patients, q)
+      .map(
+        (p) => `<div class="file">
+ <div><b dir="ltr">${p.code}</b><small>${nerve[p.nerve]} · ${levels[p.level]} · ${repair[p.repair]}</small></div>
+ <span>${p.reviews.length} زيارات</span><span>الموعد القادم <bdi>${p.next || '—'}</bdi> ${p.next && p.next < today() ? '· فات الموعد' : ''}</span>
+ <button data-open="${p.id}">فتح الملف</button><button class="danger" data-delete="${p.id}">حذف</button></div>`,
+      )
+      .join('') || '<p>لا توجد ملفات مطابقة.</p>'
   );
 }
-export const newView = () => {
-  const f = (i, l, t, v) =>
-    '<div><label for="' +
-    i +
-    '">' +
-    l +
-    '</label><input id="' +
-    i +
-    '" type="' +
-    (t || 'text') +
-    '" value="' +
-    (v || '') +
-    '"></div>';
-  return (
-    '<div class="wrap">' +
-    '<h2 style="margin:22px 0 10px">New patient file</h2>' +
-    '<div class="card">' +
-    '<h3>Patient and hospital</h3>' +
-    '<div class="f">' +
-    f('hosp', 'Hospital') +
-    f('doc', 'Reviewing doctor') +
-    f('fn', 'Patient name, first') +
-    f('mn', 'Patient name, middle') +
-    f('ln', 'Patient name, family') +
-    f('c', 'Patient ID (medical record number)') +
-    f('by', 'Birth year', 'number') +
-    '</div>' +
-    '<h3 style="margin-top:14px">Injury and dates</h3>' +
-    '<div class="f"><div>' +
-    '<label for="n">Injured nerve</label>' +
-    '<select id="n">' +
-    '<option value="median">Median</option>' +
-    '<option value="ulnar">Ulnar</option></select></div><div>' +
-    '<label for="lv">Level of injury</label>' +
-    '<select id="lv">' +
-    '<option>Wrist</option>' +
-    '<option>Forearm</option>' +
-    '<option>Distal forearm</option>' +
-    '<option>Palm</option></select></div><div>' +
-    '<label for="in">Injury type</label>' +
-    '<select id="in">' +
-    '<option>Transection</option>' +
-    '<option>Crush or avulsion</option>' +
-    '<option>Other</option></select></div><div>' +
-    '<label for="rp">Repair</label>' +
-    '<select id="rp">' +
-    '<option>Primary suture</option>' +
-    '<option>Nerve graft</option>' +
-    '<option>Nerve transfer</option>' +
-    '<option>Other</option></select></div>' +
-    f('cd', 'Complaint or injury date', 'date') +
-    f('sd', 'Surgery date', 'date') +
-    f('nx', 'Next review', 'date') +
-    '</div>' +
-    '<div class="row" style="margin-top:14px">' +
-    '<button class="p" id="savep">Save file</button>' +
-    '<button data-go="list">Cancel</button></div></div></div>'
-  );
-};
+export function listView(patients, q) {
+  return `<div class="heading"><h1>الملفات التجريبية</h1><button class="primary" data-go="new">＋ ملف جديد</button></div>
+ <section class="card"><label>البحث بالرمز<input id="q" type="search" autocomplete="off" placeholder="DEMO-001" value="${esc(q)}"></label><div id="rows">${rowsHTML(patients, q)}</div></section>
+ <section class="card"><h2>النسخ الاحتياطي</h2><p>بيانات مصطنعة فقط، دون تشفير. لا تُرسل الملفات إلى خادم. يُقبل إصدار العرض الثالث فقط، وتُرفض التعارضات دون استبدال أي ملف.</p>
+ <div class="actions"><button id="exp">تصدير JSON</button><button id="import">استيراد JSON</button><input type="file" id="imp" accept=".json" hidden><button id="seed">إضافة أمثلة العرض</button></div></section>`;
+}
+export function newView(patients) {
+  let number = 1;
+  while (patients.some((p) => p.code === 'DEMO-' + String(number).padStart(3, '0'))) number++;
+  return `<form id="newFile" class="card prose"><h1>ملف تجريبي جديد</h1>
+ <p>استخدم رمز العرض فقط. لا تدخل رقم ملف طبي أو أي بيانات حقيقية.</p>
+ <div class="fields">
+ <label>رمز تجريبي<input required dir="ltr" id="code" pattern="DEMO-[0-9]{3,5}" maxlength="10" value="DEMO-${String(number).padStart(3, '0')}"></label>
+ <label>العصب<select id="nerve">${options({ median: nerve.median, ulnar: nerve.ulnar })}</select></label>
+ <label>المستوى<select id="level">${options(levels)}</select></label>
+ <label>السياق<select id="repair">${options(repair)}</select></label>
+ <label>الموعد القادم · اختياري<input id="next" type="date" min="2000-01-01" max="2099-12-31"></label></div>
+ <button class="primary">حفظ الملف</button> <button type="button" data-go="list">إلغاء</button></form>`;
+}
+
+export function setupView(p) {
+  return `<form id="setup" class="card prose">
+ <div class="eyebrow">${p.code} · NEW VISIT</div><h1>زيارة جديدة</h1>
+ <div class="fields">
+ <label>تاريخ الزيارة<input id="date" type="date" required min="2000-01-01" max="2099-12-31" value="${today()}"></label>
+ <label>راحة اليد<select id="hand">${options({ R: 'اليمنى · Right', L: 'اليسرى · Left' }, p.reviews.at(-1)?.hand)}</select></label>
+ <label>طريقة التوثيق<select id="mode"><option value="quick">وصف ذاتي · Quick</option><option value="swm">خيط معاير · SWM</option></select></label>
+ <label>المرجع<select id="ref">${options(refs)}</select></label>
+ <label id="quick">المحفّز<select id="stimulus"><option value="cotton">قطن · Cotton</option><option value="touch">لمس خفيف · Light touch</option></select></label>
+ </div>
+ <fieldset id="swm" disabled hidden><legend>Semmes-Weinstein</legend>
+ <p>انسخ القيم الاسمية للخيط المعاير في السيناريو التجريبي. لا تقيس الكاميرا القوة، ولا نحسب عتبة الإحساس.</p>
+ <div class="fields"><label>رمز الخيط<input required id="mark" dir="ltr" pattern="[0-9][.][0-9]{2}" placeholder="0.00"></label>
+ <label>القوة الاسمية (g)<input required id="grams" type="number" min="0.0001" max="1000" step="any" dir="ltr"></label></div></fieldset>
+ <p class="note">يُطبّق البروتوكول على جميع مواضع الزيارة. لتغيير الخيط أو المحفّز، ابدأ زيارة منفصلة. اختر التاريخ واليد بدقة.</p>
+ <button class="primary">بدء الفحص التجريبي</button> <button type="button" data-go="report">إلغاء</button>
+ </form>`;
+}
