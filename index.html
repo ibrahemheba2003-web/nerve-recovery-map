@@ -905,7 +905,7 @@ footer.shell {
     check(Object.values(r.position).every((n) => Number.isFinite(n) && Math.abs(n) < 5));
     check(instant(r.confirmedAt) && instant(r.recordedAt) && typeof r.corrected === "boolean");
     check(
-      r.method === "manual" && r.score === null || r.method === "finger" && Number.isFinite(r.score) && r.score >= 0 && r.score <= 1
+      r.method === "manual" && r.score === null || r.method === "finger" && Number.isFinite(r.score) && r.score >= 0.8 && r.score <= 1
     );
   }
   function parseBackup(text) {
@@ -945,14 +945,18 @@ footer.shell {
 
   // src/records.js
   var uid = () => "p" + crypto.randomUUID().replaceAll("-", "");
+  var lastSaved;
   function loadPatients(seed) {
     const text = localStorage.getItem(KEY);
+    lastSaved = text;
     return text === null ? seed() : parseBackup(text);
   }
   function savePatients(patients2) {
     const text = JSON.stringify(documentFor(patients2));
     parseBackup(text);
+    if (localStorage.getItem(KEY) !== lastSaved) throw Error("stale");
     localStorage.setItem(KEY, text);
+    lastSaved = text;
   }
   function mergeBackup(patients2, text) {
     const additions = [];
@@ -996,7 +1000,7 @@ footer.shell {
     };
     return { width, project, side: sign === 1 ? "L" : "R" };
   }
-  var reference = atlas(SCHEMATIC);
+  var reference = localMap(SCHEMATIC);
   var center = (id) => frame(SCHEMATIC).project(reference[id]);
   function localMap(points) {
     const map = atlas(points);
@@ -1192,17 +1196,23 @@ footer.shell {
     if (!patient) return null;
     const other = hands.find((h) => h.description !== patient);
     const tip = other?.points?.[8];
-    const hit = tip && other.score >= 0.8 && !blocked && region(patient.map, tip);
+    if (other && palm.every(
+      (i) => other.points?.[i] && distance(patient.points[i], other.points[i]) < patient.axes.width * 0.38
+    ))
+      return null;
+    const hit = tip && other.score >= 0.8 && region(patient.map, tip);
+    if (!hit || hit.id !== lock.proposedSite) lock.proposedSite = null;
     const candidate = hit ? {
       ...hit,
       method: "finger",
       position: patient.axes.project(tip),
       score: Math.min(patient.score, other.score)
     } : null;
-    const progress = dwell(lock, candidate, now);
+    const progress = dwell(lock, blocked || lock.proposedSite ? null : candidate, now);
     let proposal = null;
     if (progress === 1 && !lock.fired) {
       proposal = candidate;
+      lock.proposedSite = candidate.id;
       lock.fired = true;
     }
     return { patient, tip, progress, proposal, candidate };
@@ -1241,7 +1251,10 @@ footer.shell {
         cancelAnimationFrame(s.raf);
         release(s.stream);
         s.video.srcObject = null;
-        s.detector?.close?.();
+        try {
+          s.detector?.close?.();
+        } catch {
+        }
       }
       if ($("#cam")) {
         $("#cam").disabled = false;
@@ -1286,7 +1299,10 @@ footer.shell {
       const { video, canvas, detector } = s;
       const now = performance.now();
       try {
-        if (now - s.last > MAX_GAP && s.lock) pause(s);
+        if (now - s.last > MAX_GAP) {
+          if (s.lock) pause(s);
+          else $("#lock").disabled = true;
+        }
         if (video.videoWidth && video.readyState >= 2 && s.time !== video.currentTime) {
           s.time = video.currentTime;
           s.last = now;
@@ -1324,6 +1340,8 @@ footer.shell {
               };
               for (const mark of [0, 5, 9, 13, 17]) dot(patient.points[mark], 6, "#5efcd9");
               if (tip && candidate) dot(tip, 16, "#ffe495");
+              const highlighted = exam2.active?.id || exam2.proposal?.id;
+              if (highlighted) dot(patient.map[highlighted], 21, "#fff");
               $("#meter").value = progress;
               if (proposal && !exam2.cells[proposal.id]) {
                 exam2.proposal = proposal;
@@ -1471,7 +1489,7 @@ footer.shell {
   }
 
   // src/views/hand.js
-  var outline = "M114 340 Q116 309 100 291 Q76 272 63 246 L32 197 C22 176 44 162 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340";
+  var outline = "M114 340 Q116 309 100 291 Q76 272 63 246 L28 196 C20 176 44 162 59 181 L84 213 Q94 227 95 209 L85 103 C81 78 114 73 119 99 L129 171 Q131 181 134 169 L137 74 C138 45 172 46 171 74 L169 167 Q170 180 174 168 L183 89 C186 65 219 67 217 94 L207 186 Q207 201 214 189 L234 127 C242 106 272 113 264 140 L240 221 Q235 274 200 309 L197 340";
   var creases = "M91 130l23 -3M96 160l23 -3M141 104h24M141 138h23M185 114l24 3M180 147l23 3M235 151l19 7M227 176l16 6M45 222l23 -14M92 230Q153 246 137 301M117 215Q175 202 220 233M136 231Q192 223 206 252M119 319Q154 311 192 320";
   function handSVG(cells = {}, changes, selected, side = "L", interactive = false) {
     const map = localMap(SCHEMATIC);
@@ -1582,7 +1600,7 @@ footer.shell {
  <div id="diagram"></div>
  <p class="muted">\u0627\u0644\u0633\u0628\u0627\u0628\u0629 \u0645\u0624\u0634\u0631 \u062A\u0642\u0631\u064A\u0628\u064A\u060C \u0644\u0627 \u062A\u064F\u062A\u0628\u0639 \u0627\u0644\u0623\u062F\u0627\u0629. \u0644\u0627 \u064A\u0645\u0643\u0646 \u0625\u062B\u0628\u0627\u062A \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0623\u0648 \u0627\u0644\u0636\u063A\u0637 \u0623\u0648 \u0647\u0648\u064A\u0629 \u0627\u0644\u064A\u062F. \u0644\u0627 \u062A\u064F\u062D\u0641\u0638 \u0627\u0644\u0635\u0648\u0631.</p>
  </section>
- <div><section class="card" id="entry"></section><section class="card" id="points"></section></div>
+ <div><section class="card" id="entry" aria-live="polite"></section><section class="card" id="points"></section></div>
  </div>`;
   }
   function describeSite(id) {
@@ -1606,7 +1624,7 @@ footer.shell {
  <button class="link" id="dismiss">\u0625\u0644\u063A\u0627\u0621 \u0627\u0644\u062A\u0639\u062F\u064A\u0644</button>` : q ? `<div class="eyebrow">PROPOSAL</div>${describeSite(q.id)}
  <p>${q.method === "finger" ? "\u0627\u0642\u062A\u0631\u0627\u062D \u0628\u0639\u062F \u062B\u0627\u0646\u064A\u062A\u064A\u0646 \u0645\u0646 \u0627\u0644\u062B\u0628\u0627\u062A" : "\u0627\u062E\u062A\u064A\u0627\u0631 \u0645\u0646 \u0627\u0644\u0623\u0637\u0644\u0633"}. ${q.edge ? "\u0642\u0631\u0628 \u062D\u062F\u0648\u062F \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u061B \u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0648\u0636\u0639." : ""}</p>
  <label>\u0631\u0627\u062C\u0639 \u0627\u0644\u0645\u0646\u0637\u0642\u0629 \u0623\u0648 \u0635\u062D\u0651\u062D\u0647\u0627<select id="correct">${options(regions, q.id)}</select></label>
- <div class="actions"><button class="primary" id="confirm">\u0623\u0624\u0643\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0648\u0627\u0644\u0645\u0648\u0636\u0639</button><button id="dismiss">\u0631\u0641\u0636</button></div>` : `<h2>\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0636\u0639</h2><p>\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u0644\u0627 \u064A\u064F\u0636\u0627\u0641 \u0623\u064A \u0645\u0648\u0636\u0639 \u0642\u0628\u0644 \u062A\u0623\u0643\u064A\u062F\u0647.</p>
+ <div class="actions"><button class="primary" id="confirm">${q.method === "finger" ? "\u0623\u0624\u0643\u062F \u0627\u0644\u062A\u0644\u0627\u0645\u0633 \u0648\u0627\u0644\u0645\u0648\u0636\u0639" : "\u062A\u0623\u0643\u064A\u062F \u0627\u0644\u0645\u0648\u0636\u0639 \u0627\u0644\u064A\u062F\u0648\u064A"}</button><button id="dismiss">\u0631\u0641\u0636</button></div>` : `<h2>\u0625\u0636\u0627\u0641\u0629 \u0645\u0648\u0636\u0639</h2><p>\u0627\u062E\u062A\u0631 \u0645\u0646 \u0627\u0644\u062E\u0631\u064A\u0637\u0629 \u0623\u0648 \u0627\u0644\u0642\u0627\u0626\u0645\u0629. \u0644\u0627 \u064A\u064F\u0636\u0627\u0641 \u0623\u064A \u0645\u0648\u0636\u0639 \u0642\u0628\u0644 \u062A\u0623\u0643\u064A\u062F\u0647.</p>
  <label>\u062A\u062D\u062F\u064A\u062F \u064A\u062F\u0648\u064A<select id="manual"><option value="">\u0627\u062E\u062A\u0631 \u0627\u0644\u0645\u0646\u0637\u0642\u0629\u2026</option>${options(regions)}</select></label>`;
     const entries = Object.entries(e.cells);
     el("points").innerHTML = `<div class="bar"><h2>\u0645\u0648\u0627\u0636\u0639 \u0627\u0644\u0641\u062D\u0635</h2><span class="tag">${entries.length + (a && !e.cells[a.id] ? 1 : 0)}</span></div>
@@ -1650,6 +1668,7 @@ footer.shell {
       if (lockedStorage) throw Error();
       savePatients(patients);
     } catch {
+      lockedStorage = true;
       toast("\u062A\u0639\u0630\u0651\u0631 \u0627\u0644\u062D\u0641\u0638 \u0627\u0644\u0645\u062D\u0644\u064A. \u0627\u0644\u062A\u063A\u064A\u064A\u0631\u0627\u062A \u0641\u064A \u0627\u0644\u0630\u0627\u0643\u0631\u0629 \u0641\u0642\u0637. \u0635\u062F\u0651\u0631 \u0646\u0633\u062E\u0629 \u062A\u062C\u0631\u064A\u0628\u064A\u0629.");
     }
   }
@@ -1662,7 +1681,7 @@ footer.shell {
       exam: () => examView(exam, current),
       safety: safetyView
     };
-    $("#app").innerHTML = (lockedStorage ? '<p class="warning">\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u0645\u062D\u0638\u0648\u0631 \u0623\u0648 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D. \u062C\u0644\u0633\u0629 \u0645\u0624\u0642\u062A\u0629 \u062F\u0648\u0646 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0641\u0648\u0642 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A.</p>' : "") + pages[view]();
+    $("#app").innerHTML = (lockedStorage ? '<p class="warning">\u0627\u0644\u062A\u062E\u0632\u064A\u0646 \u063A\u064A\u0631 \u0645\u062A\u0627\u062D \u0623\u0648 \u062A\u063A\u064A\u0651\u0631 \u0641\u064A \u0646\u0627\u0641\u0630\u0629 \u0623\u062E\u0631\u0649. \u062C\u0644\u0633\u0629 \u0645\u0624\u0642\u062A\u0629 \u062F\u0648\u0646 \u0627\u0644\u0643\u062A\u0627\u0628\u0629 \u0641\u0648\u0642 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A.</p>' : "") + pages[view]();
     document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("selected", b.dataset.go === view));
     if (view === "exam") refresh();
   }
@@ -1691,7 +1710,7 @@ footer.shell {
       query = "";
       persist();
       render();
-      toast("\u0623\u0636\u064A\u0641\u062A \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629.");
+      if (!lockedStorage) toast("\u0623\u0636\u064A\u0641\u062A \u0627\u0644\u0645\u0644\u0641\u0627\u062A \u0627\u0644\u062A\u062C\u0631\u064A\u0628\u064A\u0629.");
     } catch (e) {
       toast(
         e.message === "version" ? "\u0625\u0635\u062F\u0627\u0631 \u063A\u064A\u0631 \u0645\u062F\u0639\u0648\u0645. \u0644\u0645 \u062A\u062A\u063A\u064A\u0631 \u0627\u0644\u0645\u0644\u0641\u0627\u062A." : e.message === "collision" ? "\u062A\u0639\u0627\u0631\u0636 \u0641\u064A \u0627\u0644\u0631\u0645\u0632 \u0623\u0648 \u0627\u0644\u0645\u0644\u0641. \u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F." : "\u0646\u0633\u062E\u0629 \u063A\u064A\u0631 \u0635\u0627\u0644\u062D\u0629. \u0644\u0645 \u064A\u062A\u0645 \u0627\u0644\u0627\u0633\u062A\u064A\u0631\u0627\u062F."

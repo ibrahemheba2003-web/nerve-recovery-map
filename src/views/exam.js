@@ -14,7 +14,7 @@ export function examView(e, patient) {
  <div id="diagram"></div>
  <p class="muted">السبابة مؤشر تقريبي، لا تُتبع الأداة. لا يمكن إثبات التلامس أو الضغط أو هوية اليد. لا تُحفظ الصور.</p>
  </section>
- <div><section class="card" id="entry"></section><section class="card" id="points"></section></div>
+ <div><section class="card" id="entry" aria-live="polite"></section><section class="card" id="points"></section></div>
  </div>`;
 }
 function describeSite(id) {
@@ -46,7 +46,7 @@ export function renderSide(e) {
       ? `<div class="eyebrow">PROPOSAL</div>${describeSite(q.id)}
  <p>${q.method === 'finger' ? 'اقتراح بعد ثانيتين من الثبات' : 'اختيار من الأطلس'}. ${q.edge ? 'قرب حدود المنطقة؛ راجع الموضع.' : ''}</p>
  <label>راجع المنطقة أو صحّحها<select id="correct">${options(regions, q.id)}</select></label>
- <div class="actions"><button class="primary" id="confirm">أؤكد التلامس والموضع</button><button id="dismiss">رفض</button></div>`
+ <div class="actions"><button class="primary" id="confirm">${q.method === 'finger' ? 'أؤكد التلامس والموضع' : 'تأكيد الموضع اليدوي'}</button><button id="dismiss">رفض</button></div>`
       : `<h2>إضافة موضع</h2><p>اختر من الخريطة أو القائمة. لا يُضاف أي موضع قبل تأكيده.</p>
  <label>تحديد يدوي<select id="manual"><option value="">اختر المنطقة…</option>${options(regions)}</select></label>`;
   const entries = Object.entries(e.cells);

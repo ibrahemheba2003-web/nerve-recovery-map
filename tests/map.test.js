@@ -57,7 +57,7 @@ test('lock follows the original even if a larger examiner appears first, and rej
 test('two seconds of continuous examiner-tip stability propose just once', () => {
   const state = locked(),
     patient = hand();
-  const points = SCHEMATIC.slice();
+  const points = SCHEMATIC.map(({ x, y }) => ({ x: x + 150, y }));
   points[8] = patient.map.thenar;
   const hands = [{ description: null, points, score: 0.93 }, { description: patient }];
   for (let t = 0; t < 2000; t += 200) assert.equal(track(state, hands, t).proposal, null);
@@ -96,4 +96,22 @@ test('anatomical frame handles scale, translation, rotation, mirroring and rejec
   assert.equal(region(map, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }), null);
   assert.equal(region(map, { x: 0, y: 0 }), null);
   assert.equal(frame(Array(21).fill({ x: 0, y: 0 })), null);
+});
+
+test('a rejected suggestion needs a new approach and uncertain overlapping palms pause tracking', () => {
+  const state = locked(),
+    patient = hand(),
+    points = SCHEMATIC.map((p) => ({ x: p.x + 250, y: p.y }));
+  points[8] = patient.map.thenar;
+  const hands = [{ description: patient }, { points, score: 0.99, description: null }];
+  let proposals = 0;
+  for (let t = 0; t <= 6000; t += 200) {
+    const r = track(state, hands, t, t === 2200);
+    if (r.proposal) proposals++;
+  }
+  assert.equal(proposals, 1);
+  assert.equal(
+    track(state, [hands[0], { description: null, points: SCHEMATIC, score: 0.3 }], 6200),
+    null,
+  );
 });

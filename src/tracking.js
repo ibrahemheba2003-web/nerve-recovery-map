@@ -64,7 +64,18 @@ export function track(lock, hands, now, blocked) {
   if (!patient) return null;
   const other = hands.find((h) => h.description !== patient);
   const tip = other?.points?.[8];
-  const hit = tip && other.score >= 0.8 && !blocked && region(patient.map, tip);
+  // An overlapping palm is ambiguous even if its classification was rejected.
+  if (
+    other &&
+    palm.every(
+      (i) =>
+        other.points?.[i] &&
+        distance(patient.points[i], other.points[i]) < patient.axes.width * 0.38,
+    )
+  )
+    return null;
+  const hit = tip && other.score >= 0.8 && region(patient.map, tip);
+  if (!hit || hit.id !== lock.proposedSite) lock.proposedSite = null;
   const candidate = hit
     ? {
         ...hit,
@@ -73,10 +84,11 @@ export function track(lock, hands, now, blocked) {
         score: Math.min(patient.score, other.score),
       }
     : null;
-  const progress = dwell(lock, candidate, now);
+  const progress = dwell(lock, blocked || lock.proposedSite ? null : candidate, now);
   let proposal = null;
   if (progress === 1 && !lock.fired) {
     proposal = candidate;
+    lock.proposedSite = candidate.id;
     lock.fired = true;
   }
   return { patient, tip, progress, proposal, candidate };

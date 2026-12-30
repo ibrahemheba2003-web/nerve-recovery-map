@@ -35,7 +35,11 @@ export function createCamera(getExam, refresh) {
       cancelAnimationFrame(s.raf);
       release(s.stream);
       s.video.srcObject = null;
-      s.detector?.close?.();
+      try {
+        s.detector?.close?.();
+      } catch {
+        /* The stream is already detached. */
+      }
     }
     if ($('#cam')) {
       $('#cam').disabled = false;
@@ -85,7 +89,10 @@ export function createCamera(getExam, refresh) {
     const { video, canvas, detector } = s;
     const now = performance.now();
     try {
-      if (now - s.last > MAX_GAP && s.lock) pause(s);
+      if (now - s.last > MAX_GAP) {
+        if (s.lock) pause(s);
+        else $('#lock').disabled = true;
+      }
       if (video.videoWidth && video.readyState >= 2 && s.time !== video.currentTime) {
         s.time = video.currentTime;
         s.last = now;
@@ -125,6 +132,8 @@ export function createCamera(getExam, refresh) {
             };
             for (const mark of [0, 5, 9, 13, 17]) dot(patient.points[mark], 6, '#5efcd9');
             if (tip && candidate) dot(tip, 16, '#ffe495');
+            const highlighted = exam.active?.id || exam.proposal?.id;
+            if (highlighted) dot(patient.map[highlighted], 21, '#fff');
             $('#meter').value = progress;
             if (proposal && !exam.cells[proposal.id]) {
               exam.proposal = proposal;

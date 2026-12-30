@@ -23,7 +23,7 @@ export function frame(points) {
   return { width, project, side: sign === 1 ? 'L' : 'R' };
 }
 
-const reference = atlas(SCHEMATIC);
+const reference = localMap(SCHEMATIC);
 export const center = (id) => frame(SCHEMATIC).project(reference[id]);
 
 // Split each pad along the local distal segment, not the image x axis.

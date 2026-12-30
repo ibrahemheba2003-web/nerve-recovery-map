@@ -312,3 +312,59 @@ test('mobile RTL layout keeps the map and manual controls within the viewport', 
   await add(page, 'index_pad_r', 'absent');
   expect(await width()).toBe(375);
 });
+
+test('late writes from another tab cannot silently overwrite stored visits', async ({ page }) => {
+  await start(page);
+  await add(page, 'palm_r', 'absent');
+  await page.evaluate(
+    (k) => localStorage.setItem(k, '{"schema":3,"synthetic":true,"patients":[]}'),
+    KEY,
+  );
+  await page.click('#finish');
+  await expect(page.locator('.warning')).toContainText('مؤقتة');
+  expect((await saved(page)).patients).toEqual([]);
+});
+test('failed playback releases granted media and restores the diagram', async ({ page }) => {
+  await start(page);
+  await page.evaluate(() => {
+    window.stops = 0;
+    navigator.mediaDevices.getUserMedia = async () => ({
+      getTracks: () => [{ stop: () => window.stops++ }],
+    });
+    const v = document.querySelector('video');
+    Object.defineProperty(v, 'srcObject', { writable: true });
+    v.play = async () => {
+      throw Error('blocked');
+    };
+  });
+  await page.click('#cam');
+  await expect(page.locator('#diagram')).toBeVisible();
+  expect(await page.evaluate(() => window.stops)).toBe(1);
+});
+test('cancelled export, camera and import prompts do not initiate actions', async ({ page }) => {
+  page.removeAllListeners('dialog');
+  page.on('dialog', (d) => d.dismiss());
+  await start(page);
+  await page.evaluate(() => {
+    window.called = false;
+    navigator.mediaDevices.getUserMedia = () => {
+      window.called = true;
+    };
+  });
+  await page.click('#cam');
+  expect(await page.evaluate(() => window.called)).toBe(false);
+  await list(page);
+  await page.evaluate(() => {
+    window.events = [];
+    document.addEventListener('click', (e) => {
+      if (e.target.id === 'imp' || e.target.tagName === 'A') window.events.push('opened');
+    });
+    URL.createObjectURL = () => {
+      window.events.push('blob');
+      return '';
+    };
+  });
+  await page.click('#exp');
+  await page.click('#import');
+  expect(await page.evaluate(() => window.events)).toEqual([]);
+});

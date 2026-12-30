@@ -1,14 +1,18 @@
 import { KEY, documentFor, parseBackup } from './schema.js';
 
 export const uid = () => 'p' + crypto.randomUUID().replaceAll('-', '');
+let lastSaved;
 export function loadPatients(seed) {
   const text = localStorage.getItem(KEY);
+  lastSaved = text;
   return text === null ? seed() : parseBackup(text);
 }
 export function savePatients(patients) {
   const text = JSON.stringify(documentFor(patients));
   parseBackup(text);
+  if (localStorage.getItem(KEY) !== lastSaved) throw Error('stale');
   localStorage.setItem(KEY, text);
+  lastSaved = text;
 }
 export function mergeBackup(patients, text) {
   const additions = [];

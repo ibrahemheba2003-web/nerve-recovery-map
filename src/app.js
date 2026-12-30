@@ -32,6 +32,7 @@ function persist() {
     if (lockedStorage) throw Error();
     savePatients(patients);
   } catch {
+    lockedStorage = true;
     toast('تعذّر الحفظ المحلي. التغييرات في الذاكرة فقط. صدّر نسخة تجريبية.');
   }
 }
@@ -46,7 +47,7 @@ function render() {
   };
   $('#app').innerHTML =
     (lockedStorage
-      ? '<p class="warning">التخزين محظور أو غير صالح. جلسة مؤقتة دون الكتابة فوق البيانات.</p>'
+      ? '<p class="warning">التخزين غير متاح أو تغيّر في نافذة أخرى. جلسة مؤقتة دون الكتابة فوق البيانات.</p>'
       : '') + pages[view]();
   document
     .querySelectorAll('nav button')
@@ -83,7 +84,7 @@ function merge(text) {
     query = '';
     persist();
     render();
-    toast('أضيفت الملفات التجريبية.');
+    if (!lockedStorage) toast('أضيفت الملفات التجريبية.');
   } catch (e) {
     toast(
       e.message === 'version'

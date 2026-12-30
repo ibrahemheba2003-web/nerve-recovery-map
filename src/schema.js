@@ -67,7 +67,7 @@ function reading(r, mode) {
   check(instant(r.confirmedAt) && instant(r.recordedAt) && typeof r.corrected === 'boolean');
   check(
     (r.method === 'manual' && r.score === null) ||
-      (r.method === 'finger' && Number.isFinite(r.score) && r.score >= 0 && r.score <= 1),
+      (r.method === 'finger' && Number.isFinite(r.score) && r.score >= 0.8 && r.score <= 1),
   );
 }
 
